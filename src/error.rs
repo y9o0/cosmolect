@@ -9,6 +9,7 @@ pub enum CosmoErr {
     Parse(ParseErr),
     HirExpr(HirExprErr),
     CodeGen(CodegenErr),
+    Vm(VmErr),
 }
 
 impl fmt::Display for CosmoErr {
@@ -18,6 +19,7 @@ impl fmt::Display for CosmoErr {
             Self::Parse(x) => write!(f, "{}", x),
             Self::HirExpr(x) => write!(f, "{}", x),
             Self::CodeGen(x) => write!(f, "{}", x),
+            Self::Vm(x) => write!(f, "{}", x),
         }
     }
 }
@@ -54,4 +56,14 @@ pub enum HirExprErr {
 pub enum CodegenErr {
     #[error("BadToken : '{:?}'", token)]
     BadToken { token: TokenType },
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum VmErr {
+    #[error("Unrecognized : {}", message)]
+    Unrecognized { message: String },
+    #[error("NotFound : {}", message)]
+    NotFound { message: String },
+    #[error("Unexpected : {}", message)]
+    Unexpected { message: String },
 }

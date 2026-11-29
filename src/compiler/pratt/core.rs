@@ -6,7 +6,7 @@ impl Parser {
 
         let mut lhs = match &self.pointers.current.token_type {
             TokenType::Numbers => self.numbers()?,
-            TokenType::NewLine => return Ok(HirExpr::NewLine(())),
+            TokenType::Semicolon => return Ok(HirExpr::Eos(())),
             _ => {
                 return Err(CosmoErr::Parse(ParseErr::Unexpected {
                     at: self.pointers.line,
@@ -18,7 +18,7 @@ impl Parser {
         loop {
             let op = match self.peek()?.token_type {
                 TokenType::Plus => TokenType::Plus,
-                TokenType::Eof | TokenType::NewLine => break,
+                TokenType::Eof | TokenType::Semicolon => break,
                 other => {
                     return Err(CosmoErr::Parse(ParseErr::BadToken {
                         at: self.pointers.line,
@@ -42,7 +42,7 @@ impl Parser {
                     op,
                     rhs: Box::new(rhs),
                 },
-                TokenType::Eof | TokenType::NewLine => break,
+                TokenType::Eof | TokenType::Semicolon => break,
                 other => {
                     return Err(CosmoErr::Parse(ParseErr::BadToken {
                         at: self.pointers.line,

@@ -3,6 +3,7 @@ use super::*;
 pub struct Parser {
     tokens: Vec<Token>,
     pub pointers: Pointers,
+    pub chunk: Chunk,
 }
 
 pub struct Pointers {
@@ -24,12 +25,15 @@ impl Pointers {
 pub fn compile(source: &str) -> CosmoResult<()> {
     let scanner = Scanner::new(source.to_string()).scan()?;
     let mut parser = Parser::new(scanner);
+    let chunk = Chunk::new();
+
+    parser.chunk = chunk;
 
     let mut hirexprs = Vec::new();
     while parser.peek()?.token_type != TokenType::Eof {
         let parsed = parser.parse(0)?;
 
-        if parser.peek()?.token_type == TokenType::NewLine && parsed != HirExpr::NewLine(()) {
+        if parser.peek()?.token_type == TokenType::Semicolon && parsed != HirExpr::Eos(()) {
             hirexprs.push(parsed);
         }
     }
@@ -41,16 +45,14 @@ pub fn compile(source: &str) -> CosmoResult<()> {
         lowered_exprs.push(e);
     }
 
-    let mut generated = Vec::new();
     for le in lowered_exprs {
-        let gen_e = le.generate()?;
-        generated.push(gen_e);
+        parser.generate(le)?;
     }
 
-    for i in generated {
-        let Gen::Number(n) = i;
-        println!("{}", n)
-    }
+    parser.emit_byte(OpCodes::Return);
+
+    let chunk = parser.chunk;
+    Vm::new().interpret(chunk)?;
 
     Ok(())
 }
@@ -60,6 +62,7 @@ impl Parser {
         Self {
             tokens: tokens,
             pointers: Pointers::new(),
+            chunk: Chunk::new(),
         }
     }
 

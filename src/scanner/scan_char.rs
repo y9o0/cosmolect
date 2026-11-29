@@ -23,13 +23,14 @@ impl Scanner {
                     self.advance()?;
                 }
             }
+            ';' => self.add_token(TokenType::Semicolon),
             x if x.is_numeric() => self.numbers()?,
             x if x.is_alphabetic() => self.keyword()?,
-            '\n' => {
-                self.pointers.line += 1;
-                self.add_token(TokenType::NewLine)
+            ' ' | '\r' | '\t' | '\n' => {
+                if c == '\n' {
+                    self.pointers.line += 1
+                }
             }
-            ' ' | '\r' | '\t' => {}
             _ => {
                 return Err(Scan(ScanErr::Unrecognized {
                     at: self.pointers.line,

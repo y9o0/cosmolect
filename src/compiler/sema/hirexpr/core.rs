@@ -10,7 +10,7 @@ pub enum HirExpr {
         rhs: Box<HirExpr>,
     },
 
-    NewLine(()),
+    Eos(()),
 }
 
 impl HirExpr {

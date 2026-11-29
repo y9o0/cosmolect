@@ -10,7 +10,7 @@ use compiler::compile;
 mod compiler;
 mod error;
 mod scanner;
-mod sema;
+mod vm;
 
 fn main() -> std::io::Result<()> {
     let path = std::env::args().nth(1);

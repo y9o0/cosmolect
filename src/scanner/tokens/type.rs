@@ -5,12 +5,12 @@ pub enum TokenType {
     Asterisk,  // *
     Slash,     // /
     PlusMinus, // +- | ±
+    Semicolon, // ;
 
     Numbers,
     Identifier,
 
     Eof,
-    NewLine, // \n
 
     Nai,
 }

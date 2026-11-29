@@ -1,19 +1,21 @@
 use super::*;
 
-impl Codgen for LowExpr {
-    fn generate(self) -> CosmoResult<Gen> {
-        match self {
-            Self::Number(n) => Ok(Gen::Number(n)),
+impl Codgen for Parser {
+    fn generate(&mut self, lower_expr: LowExpr) -> CosmoResult<()> {
+        match lower_expr {
+            LowExpr::Number(n) => self.emit_constant(Values::Number(n)),
 
-            Self::Binary { lhs, op, rhs } => {
-                let lhs = lhs.generate()?;
-                let rhs = rhs.generate()?;
+            LowExpr::Binary { lhs, op, rhs } => {
+                self.generate(*lhs)?;
+                self.generate(*rhs)?;
 
-                Ok(match op {
-                    TokenType::Plus => Gen::Number(lhs.to_num() + rhs.to_num()),
+                match op {
+                    TokenType::Plus => self.emit_byte(OpCodes::Add),
                     _ => return Err(CosmoErr::CodeGen(CodegenErr::BadToken { token: op })),
-                })
+                }
             }
         }
+
+        Ok(())
     }
 }
