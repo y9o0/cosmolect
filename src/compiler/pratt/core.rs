@@ -1,12 +1,10 @@
-use crate::{error::CosmoErr::Parse, sema::HirExpr};
-
 use super::*;
 
 impl Parser {
     pub fn parse(&mut self, min_bp: u8) -> CosmoResult<HirExpr> {
         self.advance()?;
 
-        let lhs = match &self.pointers.current.token_type {
+        let mut lhs = match &self.pointers.current.token_type {
             TokenType::Numbers => self.numbers()?,
             TokenType::NewLine => return Ok(HirExpr::NewLine(())),
             _ => {
@@ -38,7 +36,7 @@ impl Parser {
             self.advance()?;
             let rhs = self.parse(r_bp)?;
 
-            return Ok(match op {
+            lhs = match op {
                 TokenType::Plus => HirExpr::Binary {
                     lhs: Box::new(lhs),
                     op,
@@ -51,7 +49,7 @@ impl Parser {
                         token: other,
                     }));
                 }
-            });
+            };
         }
 
         Ok(lhs)

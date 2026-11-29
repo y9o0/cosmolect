@@ -7,10 +7,8 @@ use std::{
 
 use compiler::compile;
 
-mod codegen;
 mod compiler;
 mod error;
-mod pratt;
 mod scanner;
 mod sema;
 
