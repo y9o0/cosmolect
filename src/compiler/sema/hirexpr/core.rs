@@ -1,6 +1,6 @@
 use super::*;
 
-#[derive(Debug, PartialEq, PartialOrd)]
+#[derive(Debug)]
 pub enum HirExpr {
     Number(f64),
 
@@ -9,8 +9,6 @@ pub enum HirExpr {
         op: TokenType,
         rhs: Box<HirExpr>,
     },
-
-    Eos(()),
 }
 
 impl HirExpr {
@@ -28,12 +26,6 @@ impl HirExpr {
             }
 
             Self::Number(n) => Ok(LowExpr::Number(n)),
-
-            _ => {
-                return Err(HirExpr(HirExprErr::Unexpected {
-                    message: format!("{:?} is unrecognized expr", self),
-                }));
-            }
         }
     }
 }

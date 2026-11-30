@@ -28,29 +28,19 @@ impl Vm {
 
             match instruction.to_opcode()? {
                 OpCodes::Return => {
-                    let mut values = Vec::new();
-                    while let Ok(v) = self.pop_checked() {
-                        values.push(v);
-                    }
-                    values.reverse();
-
-                    values.iter().for_each(|v| println!("{}", v));
-
                     return Ok(());
                 }
 
                 OpCodes::Constant => {
                     let byte: usize = self.read_byte()? as usize;
 
-                    let Some(constant) = self.chunk.constants.pool.get_mut(byte) else {
+                    let Some(constant) = self.chunk.constants.pool.get(byte) else {
                         return Err(CosmoErr::Vm(VmErr::Unexpected {
                             message: format!("expected a constant, but found none!"),
                         }));
                     };
 
-                    let obt_const = std::mem::take(constant);
-
-                    self.stack.push(obt_const);
+                    self.stack.push(Values::Number(constant.to_num()));
                 }
 
                 OpCodes::Add => {
@@ -58,6 +48,29 @@ impl Vm {
                     let lhs = self.pop_checked()?.to_num();
 
                     self.stack.push(Values::Number(rhs + lhs));
+                }
+                OpCodes::Subtract => {
+                    let rhs = self.pop_checked()?.to_num();
+                    let lhs = self.pop_checked()?.to_num();
+
+                    self.stack.push(Values::Number(rhs - lhs));
+                }
+                OpCodes::Multiply => {
+                    let rhs = self.pop_checked()?.to_num();
+                    let lhs = self.pop_checked()?.to_num();
+
+                    self.stack.push(Values::Number(rhs * lhs));
+                }
+                OpCodes::Divide => {
+                    let rhs = self.pop_checked()?.to_num();
+                    let lhs = self.pop_checked()?.to_num();
+
+                    self.stack.push(Values::Number(rhs / lhs));
+                }
+                OpCodes::Print => {
+                    let v = self.pop_checked()?.to_num();
+
+                    println!("{}", v)
                 }
             }
         }

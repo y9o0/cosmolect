@@ -1,7 +1,7 @@
 use super::*;
 
 impl Parser {
-    pub fn numbers(&mut self) -> CosmoResult<HirExpr> {
+    pub fn numbers(&self) -> CosmoResult<HirExpr> {
         let num = &self.pointers.current.lexeme;
 
         let Ok(num) = num.parse::<f64>() else {

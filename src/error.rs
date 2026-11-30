@@ -7,7 +7,6 @@ pub type CosmoResult<T> = std::result::Result<T, CosmoErr>;
 pub enum CosmoErr {
     Scan(ScanErr),
     Parse(ParseErr),
-    HirExpr(HirExprErr),
     CodeGen(CodegenErr),
     Vm(VmErr),
 }
@@ -17,7 +16,6 @@ impl fmt::Display for CosmoErr {
         match self {
             Self::Scan(x) => write!(f, "{}", x),
             Self::Parse(x) => write!(f, "{}", x),
-            Self::HirExpr(x) => write!(f, "{}", x),
             Self::CodeGen(x) => write!(f, "{}", x),
             Self::Vm(x) => write!(f, "{}", x),
         }
@@ -44,12 +42,8 @@ pub enum ParseErr {
     Unexpected { at: usize, message: String },
     #[error("BadToken : found at -> '{}' and was -> '{:?}'", at, token)]
     BadToken { at: usize, token: TokenType },
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum HirExprErr {
-    #[error("Unexpected : due to '{}'", message)]
-    Unexpected { message: String },
+    #[error("Expected '{:?}' but found '{:?}' instead!", exp, found)]
+    Expected { exp: TokenType, found: TokenType },
 }
 
 #[derive(Debug, thiserror::Error)]

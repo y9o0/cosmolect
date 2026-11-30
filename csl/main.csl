@@ -1,4 +1,4 @@
 # this is just a comment!
 
-1 + 1;
-1 + 2;
+print 1 + 1;
+print 1 + 2 * 5 / 2;

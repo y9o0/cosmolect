@@ -22,7 +22,7 @@ fn main() -> std::io::Result<()> {
         if x.extension().unwrap_or(OsStr::new(&"Unknown extension")) != "csl" {
             return Err(Error::new(
                 ErrorKind::InvalidFilename,
-                "Unknown extension; make sure it's ax before trying again",
+                "Unknown extension; make sure it's csl before trying again",
             ));
         }
 

@@ -10,6 +10,8 @@ pub enum TokenType {
     Numbers,
     Identifier,
 
+    Print, // Print
+
     Eof,
 
     Nai,

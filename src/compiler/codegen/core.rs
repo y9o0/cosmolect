@@ -1,5 +1,9 @@
 use super::*;
 
-pub trait Codgen {
-    fn generate(&mut self, lower_expr: LowExpr) -> CosmoResult<()>;
+pub trait ExprGen {
+    fn generate_expr(&mut self, lower_expr: LowExpr) -> CosmoResult<()>;
+}
+
+pub trait StmtGen {
+    fn generate_stmt(&mut self, lower_stmt: LowStmt) -> CosmoResult<()>;
 }

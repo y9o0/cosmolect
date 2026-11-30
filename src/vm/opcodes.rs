@@ -5,6 +5,11 @@ pub enum OpCodes {
     Constant,
 
     Add,
+    Subtract,
+    Multiply,
+    Divide,
+
+    Print,
 }
 
 pub trait OpCode {
@@ -17,6 +22,10 @@ impl OpCode for u8 {
             0 => OpCodes::Return,
             1 => OpCodes::Constant,
             2 => OpCodes::Add,
+            3 => OpCodes::Subtract,
+            4 => OpCodes::Multiply,
+            5 => OpCodes::Divide,
+            6 => OpCodes::Print,
             _ => {
                 return Err(CosmoErr::Vm(VmErr::Unrecognized {
                     message: format!(""),
@@ -32,6 +41,10 @@ impl OpCodes {
             OpCodes::Return => 0,
             OpCodes::Constant => 1,
             OpCodes::Add => 2,
+            OpCodes::Subtract => 3,
+            OpCodes::Multiply => 4,
+            OpCodes::Divide => 5,
+            OpCodes::Print => 6,
         }
     }
 }

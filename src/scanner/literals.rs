@@ -45,7 +45,8 @@ impl Scanner {
         let str_txt = txt.iter().collect::<String>();
 
         // then we match on it, and if there is no match we return Idntifier token.
-        match str_txt {
+        match str_txt.trim() {
+            "print" => self.add_token(TokenType::Print),
             _ => self.add_token(TokenType::Identifier),
         }
 

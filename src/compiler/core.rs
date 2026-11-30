@@ -29,24 +29,20 @@ pub fn compile(source: &str) -> CosmoResult<()> {
 
     parser.chunk = chunk;
 
-    let mut hirexprs = Vec::new();
+    let mut hirstmt = Vec::new();
     while parser.peek()?.token_type != TokenType::Eof {
-        let parsed = parser.parse(0)?;
-
-        if parser.peek()?.token_type == TokenType::Semicolon && parsed != HirExpr::Eos(()) {
-            hirexprs.push(parsed);
-        }
+        let parsed = parser.parse_stmt()?;
+        hirstmt.push(parsed);
     }
 
-    let mut lowered_exprs: Vec<LowExpr> = Vec::new();
-
-    for e in hirexprs {
-        let e = e.to_lower_expr()?;
-        lowered_exprs.push(e);
+    let mut lowered_stmt = Vec::new();
+    for e in hirstmt {
+        let e = e.to_lower_stmt()?;
+        lowered_stmt.push(e);
     }
 
-    for le in lowered_exprs {
-        parser.generate(le)?;
+    for le in lowered_stmt {
+        parser.generate_stmt(le)?;
     }
 
     parser.emit_byte(OpCodes::Return);
@@ -93,5 +89,16 @@ impl Parser {
         };
 
         Ok(tok)
+    }
+
+    pub fn expect(&mut self, expected: TokenType) -> CosmoResult<()> {
+        if self.peek()?.token_type == expected {
+            self.advance()
+        } else {
+            return Err(Parse(ParseErr::Expected {
+                exp: expected,
+                found: self.pointers.current.token_type,
+            }));
+        }
     }
 }
