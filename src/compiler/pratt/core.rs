@@ -8,7 +8,8 @@ impl Parser {
 
         loop {
             let op = self.peek()?.token_type;
-            if op == TokenType::Semicolon || op == TokenType::Eof {
+
+            if Self::is_break(op) {
                 break;
             }
 
@@ -27,16 +28,46 @@ impl Parser {
         Ok(lhs)
     }
 
-    fn prefix_looker(&self, on: TokenType) -> CosmoResult<HirExpr> {
+    fn is_break(op: TokenType) -> bool {
+        matches!(
+            op,
+            TokenType::Semicolon | TokenType::Eof | TokenType::RightParenthesis | TokenType::Pipe
+        )
+    }
+
+    fn prefix_looker(&mut self, on: TokenType) -> CosmoResult<HirExpr> {
         Ok(match on {
             TokenType::Numbers => self.numbers()?,
-            n => {
+            TokenType::LeftParenthesis => self.pb_prefix(on)?,
+            TokenType::Minus => self.pb_prefix(on)?,
+            TokenType::Pipe => self.pb_prefix(on)?,
+            _ => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {
                     at: self.pointers.line,
-                    token: n,
+                    token: on,
                 }));
             }
         })
+    }
+
+    fn pb_prefix(&mut self, token: TokenType) -> CosmoResult<HirExpr> {
+        let ((), l_bp) = self.prefix_binding_power(token)?;
+        let rhs = self.parse(l_bp)?;
+
+        let rhs = match token {
+            TokenType::LeftParenthesis => self.groping(rhs)?,
+            TokenType::Minus => unary(rhs, token),
+            TokenType::Pipe => self.abs(rhs)?,
+
+            _ => {
+                return Err(Parse(ParseErr::BadToken {
+                    at: self.pointers.line,
+                    token,
+                }));
+            }
+        };
+
+        Ok(rhs)
     }
 
     fn infix_looker(&self, on: TokenType, lhs: HirExpr, rhs: HirExpr) -> CosmoResult<HirExpr> {
@@ -57,6 +88,19 @@ impl Parser {
         Ok(match op {
             TokenType::Plus | TokenType::Minus => (1, 2),
             TokenType::Asterisk | TokenType::Slash => (3, 4),
+            _ => {
+                return Err(Parse(ParseErr::BadToken {
+                    at: self.pointers.line,
+                    token: op,
+                }));
+            }
+        })
+    }
+
+    fn prefix_binding_power(&self, op: TokenType) -> CosmoResult<((), u8)> {
+        Ok(match op {
+            TokenType::LeftParenthesis | TokenType::Pipe => ((), 0),
+            TokenType::Minus => ((), 5),
             _ => {
                 return Err(Parse(ParseErr::BadToken {
                     at: self.pointers.line,

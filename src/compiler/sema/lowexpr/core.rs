@@ -8,4 +8,13 @@ pub enum LowExpr {
         op: TokenType,
         rhs: Box<LowExpr>,
     },
+
+    Groping(Box<LowExpr>),
+
+    Unary {
+        op: TokenType,
+        rhs: Box<LowExpr>,
+    },
+
+    Abs(Box<LowExpr>),
 }

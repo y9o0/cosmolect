@@ -1,9 +1,9 @@
 use super::*;
 
 pub struct Vm {
-    chunk: Chunk,
-    stack: Vec<Values>,
-    ip: usize,
+    pub chunk: Chunk,
+    pub stack: Vec<Values>,
+    pub ip: usize,
 }
 
 impl Vm {
@@ -43,29 +43,15 @@ impl Vm {
                     self.stack.push(Values::Number(constant.to_num()));
                 }
 
-                OpCodes::Add => {
-                    let rhs = self.pop_checked()?.to_num();
-                    let lhs = self.pop_checked()?.to_num();
+                OpCodes::Add => self.binary('+')?,
+                OpCodes::Subtract => self.binary('-')?,
+                OpCodes::Multiply => self.binary('*')?,
+                OpCodes::Divide => self.binary('/')?,
+                OpCodes::Negate => self.unary('-')?,
+                OpCodes::Abs => {
+                    let v = self.pop_checked()?.to_num();
 
-                    self.stack.push(Values::Number(rhs + lhs));
-                }
-                OpCodes::Subtract => {
-                    let rhs = self.pop_checked()?.to_num();
-                    let lhs = self.pop_checked()?.to_num();
-
-                    self.stack.push(Values::Number(rhs - lhs));
-                }
-                OpCodes::Multiply => {
-                    let rhs = self.pop_checked()?.to_num();
-                    let lhs = self.pop_checked()?.to_num();
-
-                    self.stack.push(Values::Number(rhs * lhs));
-                }
-                OpCodes::Divide => {
-                    let rhs = self.pop_checked()?.to_num();
-                    let lhs = self.pop_checked()?.to_num();
-
-                    self.stack.push(Values::Number(rhs / lhs));
+                    self.stack.push(Values::Number(v.abs()));
                 }
                 OpCodes::Print => {
                     let v = self.pop_checked()?.to_num();
@@ -90,7 +76,7 @@ impl Vm {
         Ok(*b)
     }
 
-    fn pop_checked(&mut self) -> CosmoResult<Values> {
+    pub fn pop_checked(&mut self) -> CosmoResult<Values> {
         let Some(v) = self.stack.pop() else {
             return Err(CosmoErr::Vm(VmErr::NotFound {
                 message: "value was not found on the stack!".to_string(),

@@ -8,6 +8,8 @@ pub enum OpCodes {
     Subtract,
     Multiply,
     Divide,
+    Negate,
+    Abs,
 
     Print,
 }
@@ -26,6 +28,8 @@ impl OpCode for u8 {
             4 => OpCodes::Multiply,
             5 => OpCodes::Divide,
             6 => OpCodes::Print,
+            7 => OpCodes::Negate,
+            8 => OpCodes::Abs,
             _ => {
                 return Err(CosmoErr::Vm(VmErr::Unrecognized {
                     message: format!(""),
@@ -45,6 +49,8 @@ impl OpCodes {
             OpCodes::Multiply => 4,
             OpCodes::Divide => 5,
             OpCodes::Print => 6,
+            OpCodes::Negate => 7,
+            OpCodes::Abs => 8,
         }
     }
 }

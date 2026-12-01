@@ -17,6 +17,22 @@ impl ExprGen for Parser {
                     _ => return Err(CosmoErr::CodeGen(CodegenErr::BadToken { token: op })),
                 }
             }
+
+            LowExpr::Groping(x) => self.generate_expr(*x)?,
+
+            LowExpr::Unary { op, rhs } => {
+                self.generate_expr(*rhs)?;
+
+                match op {
+                    TokenType::Minus => self.emit_byte(OpCodes::Negate),
+                    _ => return Err(CosmoErr::CodeGen(CodegenErr::BadToken { token: op })),
+                }
+            }
+
+            LowExpr::Abs(x) => {
+                self.generate_expr(*x)?;
+                self.emit_byte(OpCodes::Abs);
+            }
         }
 
         Ok(())

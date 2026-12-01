@@ -7,3 +7,10 @@ pub fn binary(lhs: HirExpr, op: TokenType, rhs: HirExpr) -> HirExpr {
         rhs: Box::new(rhs),
     }
 }
+
+pub fn unary(rhs: HirExpr, op: TokenType) -> HirExpr {
+    HirExpr::Unary {
+        op,
+        rhs: Box::new(rhs),
+    }
+}

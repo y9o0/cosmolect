@@ -13,4 +13,16 @@ impl Parser {
 
         Ok(HirExpr::Number(num))
     }
+
+    pub fn groping(&mut self, expr: HirExpr) -> CosmoResult<HirExpr> {
+        self.expect(TokenType::RightParenthesis)?;
+
+        Ok(HirExpr::Groping(Box::new(expr)))
+    }
+
+    pub fn abs(&mut self, expr: HirExpr) -> CosmoResult<HirExpr> {
+        self.expect(TokenType::Pipe)?;
+
+        Ok(HirExpr::Abs(Box::new(expr)))
+    }
 }
