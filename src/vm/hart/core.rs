@@ -3,6 +3,7 @@ use super::*;
 pub struct Vm {
     pub chunk: Chunk,
     pub stack: Vec<Values>,
+    pub globals: Vec<Values>,
     pub ip: usize,
 }
 
@@ -12,6 +13,7 @@ impl Vm {
             chunk: Chunk::new(),
             ip: 0,
             stack: Vec::new(),
+            globals: Vec::new(),
         }
     }
 
@@ -57,6 +59,28 @@ impl Vm {
                     let v = self.pop_checked()?.to_num();
 
                     println!("{}", v)
+                }
+
+                OpCodes::DefGlobal => {
+                    let v = self.pop_checked()?;
+                    let index = self.pop_checked()?.to_num();
+
+                    self.globals.insert(index as usize, v);
+                }
+
+                OpCodes::GetGlobal => {
+                    let index = self.pop_checked()?.to_num();
+
+                    let Some(x) = self.globals.get(index as usize) else {
+                        return Err(CosmoErr::Vm(VmErr::NotFound {
+                            message: format!(
+                                "the variable at the index '{}' does not exist",
+                                index
+                            ),
+                        }));
+                    };
+
+                    self.stack.push(*x);
                 }
             }
         }

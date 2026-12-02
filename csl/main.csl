@@ -1,4 +1,8 @@
-# this is just a comment!
+#this is just a comment!
 
-print 1 + 1;
-print | -((1 + 2) * 5 / 2) |;
+print(1 + 1);
+print(| -((1 + 2) * 5 / 2) |);
+
+def x = 10;
+def y = 10 * x;
+print(x + y);

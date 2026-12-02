@@ -17,4 +17,6 @@ pub enum LowExpr {
     },
 
     Abs(Box<LowExpr>),
+
+    Ggv(usize),
 }

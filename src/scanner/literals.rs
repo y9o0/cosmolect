@@ -47,6 +47,7 @@ impl Scanner {
         // then we match on it, and if there is no match we return Idntifier token.
         match str_txt.trim() {
             "print" => self.add_token(TokenType::Print),
+            "def" => self.add_token(TokenType::Def),
             _ => self.add_token(TokenType::Identifier),
         }
 

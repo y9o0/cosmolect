@@ -9,6 +9,7 @@ pub enum CosmoErr {
     Parse(ParseErr),
     CodeGen(CodegenErr),
     Vm(VmErr),
+    Hir(HirExprErr),
 }
 
 impl fmt::Display for CosmoErr {
@@ -18,6 +19,7 @@ impl fmt::Display for CosmoErr {
             Self::Parse(x) => write!(f, "{}", x),
             Self::CodeGen(x) => write!(f, "{}", x),
             Self::Vm(x) => write!(f, "{}", x),
+            Self::Hir(x) => write!(f, "{}", x),
         }
     }
 }
@@ -60,4 +62,12 @@ pub enum VmErr {
     NotFound { message: String },
     #[error("Unexpected : {}", message)]
     Unexpected { message: String },
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum HirExprErr {
+    #[error("NotFound : {}", message)]
+    NotFound { message: String },
+    #[error("the value '{}' already exist!", name)]
+    AlreadyExists { name: String },
 }

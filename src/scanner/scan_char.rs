@@ -27,6 +27,7 @@ impl Scanner {
             '(' => self.add_token(TokenType::LeftParenthesis),
             ')' => self.add_token(TokenType::RightParenthesis),
             '|' => self.add_token(TokenType::Pipe),
+            '=' => self.add_token(TokenType::Equal),
             x if x.is_numeric() => self.numbers()?,
             x if x.is_alphabetic() => self.keyword()?,
             ' ' | '\r' | '\t' | '\n' => {

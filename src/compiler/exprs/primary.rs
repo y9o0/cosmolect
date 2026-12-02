@@ -25,4 +25,10 @@ impl Parser {
 
         Ok(HirExpr::Abs(Box::new(expr)))
     }
+
+    pub fn get_gv(&mut self) -> CosmoResult<HirExpr> {
+        let name = self.pointers.current.lexeme.to_string();
+
+        Ok(HirExpr::Ggv(name))
+    }
 }

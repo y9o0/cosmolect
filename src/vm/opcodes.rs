@@ -11,6 +11,9 @@ pub enum OpCodes {
     Negate,
     Abs,
 
+    DefGlobal,
+    GetGlobal,
+
     Print,
 }
 
@@ -30,6 +33,8 @@ impl OpCode for u8 {
             6 => OpCodes::Print,
             7 => OpCodes::Negate,
             8 => OpCodes::Abs,
+            9 => OpCodes::DefGlobal,
+            10 => OpCodes::GetGlobal,
             _ => {
                 return Err(CosmoErr::Vm(VmErr::Unrecognized {
                     message: format!(""),
@@ -51,6 +56,8 @@ impl OpCodes {
             OpCodes::Print => 6,
             OpCodes::Negate => 7,
             OpCodes::Abs => 8,
+            OpCodes::DefGlobal => 9,
+            OpCodes::GetGlobal => 10,
         }
     }
 }

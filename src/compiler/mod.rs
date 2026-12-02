@@ -14,3 +14,4 @@ use codegen::core::{ExprGen, StmtGen};
 pub use core::{Parser, compile};
 use exprs::operations::*;
 use sema::{HirExpr, HirStmt, LowExpr, LowStmt};
+use std::collections::HashMap;

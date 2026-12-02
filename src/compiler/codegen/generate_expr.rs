@@ -33,6 +33,12 @@ impl ExprGen for Parser {
                 self.generate_expr(*x)?;
                 self.emit_byte(OpCodes::Abs);
             }
+
+            LowExpr::Ggv(index) => {
+                self.emit_constant(Values::Number(index as f64));
+
+                self.emit_byte(OpCodes::GetGlobal);
+            }
         }
 
         Ok(())

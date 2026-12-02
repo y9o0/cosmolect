@@ -8,6 +8,14 @@ impl StmtGen for Parser {
 
                 self.emit_byte(OpCodes::Print);
             }
+
+            LowStmt::Def { index, expr } => {
+                self.emit_constant(Values::Number(index as f64));
+
+                self.generate_expr(expr)?;
+
+                self.emit_byte(OpCodes::DefGlobal);
+            }
         }
 
         Ok(())

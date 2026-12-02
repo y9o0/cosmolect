@@ -4,6 +4,31 @@ pub struct Parser {
     tokens: Vec<Token>,
     pub pointers: Pointers,
     pub chunk: Chunk,
+    pub tracker: Tracker,
+}
+
+pub struct Tracker {
+    pub var: Var,
+}
+
+pub struct Var {
+    pub gv_table: HashMap<String, usize>,
+    pub counter: usize,
+}
+
+impl Var {
+    pub fn new() -> Self {
+        Self {
+            gv_table: HashMap::new(),
+            counter: 0,
+        }
+    }
+}
+
+impl Tracker {
+    pub fn new() -> Self {
+        Self { var: Var::new() }
+    }
 }
 
 pub struct Pointers {
@@ -37,7 +62,7 @@ pub fn compile(source: &str) -> CosmoResult<()> {
 
     let mut lowered_stmt = Vec::new();
     for e in hirstmt {
-        let e = e.to_lower_stmt()?;
+        let e = parser.to_lower_stmt(e)?;
         lowered_stmt.push(e);
     }
 
@@ -59,6 +84,7 @@ impl Parser {
             tokens: tokens,
             pointers: Pointers::new(),
             chunk: Chunk::new(),
+            tracker: Tracker::new(),
         }
     }
 

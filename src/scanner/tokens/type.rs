@@ -9,11 +9,13 @@ pub enum TokenType {
     LeftParenthesis,  // (
     RightParenthesis, // )
     Pipe,             // |
+    Equal,            // =
 
     Numbers,
     Identifier,
 
     Print, // Print
+    Def,   // def
 
     Eof,
 

@@ -18,14 +18,16 @@ pub enum HirExpr {
     Groping(Box<HirExpr>),
 
     Abs(Box<HirExpr>),
+
+    Ggv(String),
 }
 
-impl HirExpr {
-    pub fn to_lower_expr(self) -> CosmoResult<LowExpr> {
-        match self {
-            Self::Binary { lhs, op, rhs } => {
-                let lhs = lhs.to_lower_expr()?;
-                let rhs = rhs.to_lower_expr()?;
+impl Parser {
+    pub fn to_lower_expr(&mut self, hir: HirExpr) -> CosmoResult<LowExpr> {
+        match hir {
+            HirExpr::Binary { lhs, op, rhs } => {
+                let lhs = self.to_lower_expr(*lhs)?;
+                let rhs = self.to_lower_expr(*rhs)?;
 
                 Ok(LowExpr::Binary {
                     lhs: Box::new(lhs),
@@ -34,16 +36,33 @@ impl HirExpr {
                 })
             }
 
-            Self::Number(n) => Ok(LowExpr::Number(n)),
+            HirExpr::Number(n) => Ok(LowExpr::Number(n)),
 
-            Self::Groping(x) => Ok(LowExpr::Groping(Box::new(x.to_lower_expr()?))),
+            HirExpr::Groping(x) => Ok(LowExpr::Groping(Box::new(self.to_lower_expr(*x)?))),
 
-            Self::Unary { op, rhs } => Ok(LowExpr::Unary {
+            HirExpr::Unary { op, rhs } => Ok(LowExpr::Unary {
                 op,
-                rhs: Box::new(rhs.to_lower_expr()?),
+                rhs: Box::new(self.to_lower_expr(*rhs)?),
             }),
 
-            Self::Abs(x) => Ok(LowExpr::Abs(Box::new(x.to_lower_expr()?))),
+            HirExpr::Abs(x) => Ok(LowExpr::Abs(Box::new(self.to_lower_expr(*x)?))),
+
+            HirExpr::Ggv(name) => {
+                if !self.tracker.var.gv_table.contains_key(&name) {
+                    return Err(CosmoErr::Hir(HirExprErr::NotFound {
+                        message: format!("the variable name '{}' does not exist", name),
+                    }));
+                }
+
+                let index = self
+                    .tracker
+                    .var
+                    .gv_table
+                    .get(&name)
+                    .expect("Expected an index, but found None!");
+
+                Ok(LowExpr::Ggv(*index))
+            }
         }
     }
 }

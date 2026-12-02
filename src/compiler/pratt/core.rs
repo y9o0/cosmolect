@@ -38,6 +38,7 @@ impl Parser {
     fn prefix_looker(&mut self, on: TokenType) -> CosmoResult<HirExpr> {
         Ok(match on {
             TokenType::Numbers => self.numbers()?,
+            TokenType::Identifier => self.get_gv()?,
             TokenType::LeftParenthesis => self.pb_prefix(on)?,
             TokenType::Minus => self.pb_prefix(on)?,
             TokenType::Pipe => self.pb_prefix(on)?,
