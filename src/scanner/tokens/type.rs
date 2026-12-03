@@ -4,18 +4,26 @@ pub enum TokenType {
     Minus,            // -
     Asterisk,         // *
     Slash,            // /
-    PlusMinus,        // +- | ±
     Semicolon,        // ;
     LeftParenthesis,  // (
     RightParenthesis, // )
     Pipe,             // |
     Equal,            // =
+    Caret,            // ^
+    LessThan,         // <
+    GreaterThan,      // >
+    LessThanEq,       // >=
+    GreaterThanEq,    // <=
+    EqualEqual,       // ==
+    NotEqual,         // !=
 
     Numbers,
     Identifier,
 
     Print, // Print
     Def,   // def
+
+    Pi, // π | pi
 
     Eof,
 

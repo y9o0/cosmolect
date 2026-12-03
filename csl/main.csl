@@ -1,8 +1,10 @@
-#this is just a comment!
+# this is just a comment!
 
-print(1 + 1);
-print(| -((1 + 2) * 5 / 2) |);
+def x = (| -((1 + 2) * 5 / 2) |)^2 / π;
+def y = 2^2^2;
 
-def x = 10;
-def y = 10 * x;
-print(x + y);
+print(x);
+print(y);
+
+print(x > y);
+print(x == y);

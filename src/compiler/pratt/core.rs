@@ -1,5 +1,23 @@
 use super::*;
 
+impl TokenType {
+    pub fn is_comp(&self) -> bool {
+        matches!(
+            self,
+            TokenType::LessThan
+                | TokenType::LessThanEq
+                | TokenType::GreaterThan
+                | TokenType::GreaterThanEq
+                | TokenType::EqualEqual
+                | TokenType::NotEqual
+        )
+    }
+
+    pub fn is_mconstants(&self) -> bool {
+        matches!(self, TokenType::Pi)
+    }
+}
+
 impl Parser {
     pub fn parse(&mut self, min_bp: u8) -> CosmoResult<HirExpr> {
         self.advance()?;
@@ -42,6 +60,8 @@ impl Parser {
             TokenType::LeftParenthesis => self.pb_prefix(on)?,
             TokenType::Minus => self.pb_prefix(on)?,
             TokenType::Pipe => self.pb_prefix(on)?,
+            x if x.is_mconstants() => self.math_constants(on)?,
+
             _ => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {
                     at: self.pointers.line,
@@ -73,9 +93,14 @@ impl Parser {
 
     fn infix_looker(&self, on: TokenType, lhs: HirExpr, rhs: HirExpr) -> CosmoResult<HirExpr> {
         Ok(match on {
-            TokenType::Plus | TokenType::Minus | TokenType::Asterisk | TokenType::Slash => {
-                binary(lhs, on, rhs)
-            }
+            TokenType::Plus
+            | TokenType::Minus
+            | TokenType::Asterisk
+            | TokenType::Slash
+            | TokenType::Caret => binary(lhs, on, rhs),
+
+            x if x.is_comp() => binary(lhs, on, rhs),
+
             n => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {
                     at: self.pointers.line,
@@ -87,8 +112,11 @@ impl Parser {
 
     fn infix_binding_power(&self, op: TokenType) -> CosmoResult<(u8, u8)> {
         Ok(match op {
-            TokenType::Plus | TokenType::Minus => (1, 2),
-            TokenType::Asterisk | TokenType::Slash => (3, 4),
+            x if x.is_comp() => (1, 2),
+            TokenType::Plus | TokenType::Minus => (2, 3),
+            TokenType::Asterisk | TokenType::Slash => (4, 5),
+            TokenType::Caret => (7, 6), // (x, y) here x is greater than y to make right-associative
+
             _ => {
                 return Err(Parse(ParseErr::BadToken {
                     at: self.pointers.line,

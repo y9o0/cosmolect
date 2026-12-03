@@ -10,6 +10,13 @@ pub enum OpCodes {
     Divide,
     Negate,
     Abs,
+    Pow,
+    LessThan,
+    LessThanEq,
+    GreaterThan,
+    GreaterThanEq,
+    EqualEqual,
+    NotEqual,
 
     DefGlobal,
     GetGlobal,
@@ -35,6 +42,13 @@ impl OpCode for u8 {
             8 => OpCodes::Abs,
             9 => OpCodes::DefGlobal,
             10 => OpCodes::GetGlobal,
+            11 => OpCodes::Pow,
+            12 => OpCodes::LessThan,
+            13 => OpCodes::LessThanEq,
+            14 => OpCodes::GreaterThan,
+            15 => OpCodes::GreaterThanEq,
+            16 => OpCodes::EqualEqual,
+            17 => OpCodes::NotEqual,
             _ => {
                 return Err(CosmoErr::Vm(VmErr::Unrecognized {
                     message: format!(""),
@@ -58,6 +72,13 @@ impl OpCodes {
             OpCodes::Abs => 8,
             OpCodes::DefGlobal => 9,
             OpCodes::GetGlobal => 10,
+            OpCodes::Pow => 11,
+            OpCodes::LessThan => 12,
+            OpCodes::LessThanEq => 13,
+            OpCodes::GreaterThan => 14,
+            OpCodes::GreaterThanEq => 15,
+            OpCodes::EqualEqual => 16,
+            OpCodes::NotEqual => 17,
         }
     }
 }

@@ -42,34 +42,44 @@ impl Vm {
                         }));
                     };
 
-                    self.stack.push(Values::Number(constant.to_num()));
+                    self.stack.push(*constant);
                 }
 
-                OpCodes::Add => self.binary('+')?,
-                OpCodes::Subtract => self.binary('-')?,
-                OpCodes::Multiply => self.binary('*')?,
-                OpCodes::Divide => self.binary('/')?,
-                OpCodes::Negate => self.unary('-')?,
+                OpCodes::Add => self.binary("+")?,
+                OpCodes::Subtract => self.binary("-")?,
+                OpCodes::Multiply => self.binary("*")?,
+                OpCodes::Divide => self.binary("/")?,
+                OpCodes::Negate => self.unary("-")?,
+                OpCodes::Pow => self.binary("^")?,
+                OpCodes::LessThan => self.binary(">")?,
+                OpCodes::LessThanEq => self.binary(">=")?,
+                OpCodes::GreaterThan => self.binary("<")?,
+                OpCodes::GreaterThanEq => self.binary("<=")?,
+                OpCodes::EqualEqual => self.binary("==")?,
+                OpCodes::NotEqual => self.binary("!=")?,
                 OpCodes::Abs => {
-                    let v = self.pop_checked()?.to_num();
+                    let v = self
+                        .pop_checked()?
+                        .to_num()
+                        .expect("Expected a number, but found none!");
 
                     self.stack.push(Values::Number(v.abs()));
                 }
                 OpCodes::Print => {
-                    let v = self.pop_checked()?.to_num();
-
+                    let v = self.pop_checked()?;
                     println!("{}", v)
                 }
 
                 OpCodes::DefGlobal => {
                     let v = self.pop_checked()?;
-                    let index = self.pop_checked()?.to_num();
-
-                    self.globals.insert(index as usize, v);
+                    self.globals.push(v);
                 }
 
                 OpCodes::GetGlobal => {
-                    let index = self.pop_checked()?.to_num();
+                    let index = self
+                        .pop_checked()?
+                        .to_num()
+                        .expect("Expected an index, but found none!");
 
                     let Some(x) = self.globals.get(index as usize) else {
                         return Err(CosmoErr::Vm(VmErr::NotFound {

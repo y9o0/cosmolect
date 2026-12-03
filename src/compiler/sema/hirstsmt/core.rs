@@ -25,14 +25,9 @@ impl Parser {
                     .gv_table
                     .insert(name, self.tracker.var.counter);
 
-                let index = self.tracker.var.counter;
-
                 self.tracker.var.counter += 1;
 
-                Ok(LowStmt::Def {
-                    index,
-                    expr: low_expr,
-                })
+                Ok(LowStmt::Def(low_expr))
             }
         }
     }

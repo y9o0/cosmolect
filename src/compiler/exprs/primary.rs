@@ -1,3 +1,5 @@
+use std::f64::consts::PI;
+
 use super::*;
 
 impl Parser {
@@ -30,5 +32,18 @@ impl Parser {
         let name = self.pointers.current.lexeme.to_string();
 
         Ok(HirExpr::Ggv(name))
+    }
+
+    pub fn math_constants(&mut self, tok: TokenType) -> CosmoResult<HirExpr> {
+        Ok(match tok {
+            TokenType::Pi => HirExpr::Number(PI),
+
+            _ => {
+                return Err(CosmoErr::Parse(ParseErr::BadToken {
+                    at: self.pointers.current.line as usize,
+                    token: tok,
+                }));
+            }
+        })
     }
 }

@@ -7,17 +7,10 @@ impl Scanner {
         let c = self.advance()?;
 
         match c {
-            '+' => {
-                if self.match_next('-') {
-                    self.add_token(TokenType::PlusMinus);
-                } else {
-                    self.add_token(TokenType::Plus)
-                }
-            }
+            '+' => self.add_token(TokenType::Plus),
             '-' => self.add_token(TokenType::Minus),
             '*' => self.add_token(TokenType::Asterisk),
             '/' => self.add_token(TokenType::Slash),
-            '±' => self.add_token(TokenType::PlusMinus),
             '#' => {
                 while self.peek(0)? != '\n' && !self.is_at_end() {
                     self.advance()?;
@@ -27,7 +20,33 @@ impl Scanner {
             '(' => self.add_token(TokenType::LeftParenthesis),
             ')' => self.add_token(TokenType::RightParenthesis),
             '|' => self.add_token(TokenType::Pipe),
-            '=' => self.add_token(TokenType::Equal),
+            '=' => {
+                if self.match_next('=') {
+                    self.add_token(TokenType::EqualEqual);
+                } else {
+                    self.add_token(TokenType::Equal)
+                }
+            }
+            '^' => self.add_token(TokenType::Caret),
+            '>' => {
+                if self.match_next('=') {
+                    self.add_token(TokenType::LessThanEq);
+                } else {
+                    self.add_token(TokenType::LessThan);
+                }
+            }
+            '<' => {
+                if self.match_next('=') {
+                    self.add_token(TokenType::GreaterThan);
+                } else {
+                    self.add_token(TokenType::GreaterThanEq);
+                }
+            }
+            '!' => {
+                if self.match_next('=') {
+                    self.add_token(TokenType::NotEqual);
+                }
+            }
             x if x.is_numeric() => self.numbers()?,
             x if x.is_alphabetic() => self.keyword()?,
             ' ' | '\r' | '\t' | '\n' => {

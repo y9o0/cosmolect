@@ -3,12 +3,14 @@ use std::fmt;
 #[derive(Clone, Copy)]
 pub enum Values {
     Number(f64),
+    Bool(bool),
 }
 
 impl fmt::Display for Values {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Number(n) => write!(f, "{}", n),
+            Self::Bool(b) => write!(f, "{}", b),
         }
     }
 }
@@ -20,9 +22,10 @@ impl Default for Values {
 }
 
 impl Values {
-    pub fn to_num(&self) -> f64 {
+    pub fn to_num(&self) -> Option<f64> {
         match self {
-            Self::Number(x) => *x,
+            Self::Number(x) => Some(*x),
+            _ => None,
         }
     }
 }

@@ -5,15 +5,11 @@ impl StmtGen for Parser {
         match lower_stmt {
             LowStmt::Print(x) => {
                 self.generate_expr(x)?;
-
                 self.emit_byte(OpCodes::Print);
             }
 
-            LowStmt::Def { index, expr } => {
-                self.emit_constant(Values::Number(index as f64));
-
+            LowStmt::Def(expr) => {
                 self.generate_expr(expr)?;
-
                 self.emit_byte(OpCodes::DefGlobal);
             }
         }

@@ -14,6 +14,13 @@ impl ExprGen for Parser {
                     TokenType::Minus => self.emit_byte(OpCodes::Subtract),
                     TokenType::Asterisk => self.emit_byte(OpCodes::Multiply),
                     TokenType::Slash => self.emit_byte(OpCodes::Divide),
+                    TokenType::Caret => self.emit_byte(OpCodes::Pow),
+                    TokenType::LessThan => self.emit_byte(OpCodes::LessThan),
+                    TokenType::LessThanEq => self.emit_byte(OpCodes::LessThanEq),
+                    TokenType::GreaterThan => self.emit_byte(OpCodes::GreaterThan),
+                    TokenType::GreaterThanEq => self.emit_byte(OpCodes::GreaterThanEq),
+                    TokenType::EqualEqual => self.emit_byte(OpCodes::EqualEqual),
+                    TokenType::NotEqual => self.emit_byte(OpCodes::NotEqual),
                     _ => return Err(CosmoErr::CodeGen(CodegenErr::BadToken { token: op })),
                 }
             }
@@ -36,7 +43,6 @@ impl ExprGen for Parser {
 
             LowExpr::Ggv(index) => {
                 self.emit_constant(Values::Number(index as f64));
-
                 self.emit_byte(OpCodes::GetGlobal);
             }
         }
