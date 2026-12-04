@@ -17,6 +17,7 @@ pub enum OpCodes {
     GreaterThanEq,
     EqualEqual,
     NotEqual,
+    Factorial,
 
     DefGlobal,
     GetGlobal,
@@ -49,6 +50,7 @@ impl OpCode for u8 {
             15 => OpCodes::GreaterThanEq,
             16 => OpCodes::EqualEqual,
             17 => OpCodes::NotEqual,
+            18 => OpCodes::Factorial,
             _ => {
                 return Err(CosmoErr::Vm(VmErr::Unrecognized {
                     message: format!(""),
@@ -79,6 +81,7 @@ impl OpCodes {
             OpCodes::GreaterThanEq => 15,
             OpCodes::EqualEqual => 16,
             OpCodes::NotEqual => 17,
+            OpCodes::Factorial => 18,
         }
     }
 }

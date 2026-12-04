@@ -30,21 +30,23 @@ impl Scanner {
             '^' => self.add_token(TokenType::Caret),
             '>' => {
                 if self.match_next('=') {
-                    self.add_token(TokenType::LessThanEq);
-                } else {
-                    self.add_token(TokenType::LessThan);
-                }
-            }
-            '<' => {
-                if self.match_next('=') {
                     self.add_token(TokenType::GreaterThan);
                 } else {
                     self.add_token(TokenType::GreaterThanEq);
                 }
             }
+            '<' => {
+                if self.match_next('=') {
+                    self.add_token(TokenType::LessThan);
+                } else {
+                    self.add_token(TokenType::LessThanEq);
+                }
+            }
             '!' => {
                 if self.match_next('=') {
                     self.add_token(TokenType::NotEqual);
+                } else {
+                    self.add_token(TokenType::Bang);
                 }
             }
             x if x.is_numeric() => self.numbers()?,

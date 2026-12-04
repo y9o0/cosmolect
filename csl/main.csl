@@ -1,6 +1,6 @@
 # this is just a comment!
 
-def x = (| -((1 + 2) * 5 / 2) |)^2 / π;
+def x = (| -((1 + 2) * 5 / 2) |)^2 / π * e;
 def y = 2^2^2;
 
 print(x);
@@ -8,3 +8,7 @@ print(y);
 
 print(x > y);
 print(x == y);
+
+
+def f = 5!;
+print(f);

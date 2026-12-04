@@ -1,4 +1,4 @@
-use std::f64::consts::PI;
+use std::f64::consts::{E, PI};
 
 use super::*;
 
@@ -37,6 +37,7 @@ impl Parser {
     pub fn math_constants(&mut self, tok: TokenType) -> CosmoResult<HirExpr> {
         Ok(match tok {
             TokenType::Pi => HirExpr::Number(PI),
+            TokenType::Euler => HirExpr::Number(E),
 
             _ => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {

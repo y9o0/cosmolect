@@ -14,3 +14,10 @@ pub fn unary(rhs: HirExpr, op: TokenType) -> HirExpr {
         rhs: Box::new(rhs),
     }
 }
+
+pub fn postfix(lhs: HirExpr, op: TokenType) -> HirExpr {
+    HirExpr::PostFix {
+        expr: Box::new(lhs),
+        op,
+    }
+}

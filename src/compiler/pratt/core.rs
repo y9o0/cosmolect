@@ -14,7 +14,11 @@ impl TokenType {
     }
 
     pub fn is_mconstants(&self) -> bool {
-        matches!(self, TokenType::Pi)
+        matches!(self, TokenType::Pi | TokenType::Euler)
+    }
+
+    pub fn is_postfix(&self) -> bool {
+        matches!(self, TokenType::Bang)
     }
 }
 
@@ -29,6 +33,20 @@ impl Parser {
 
             if Self::is_break(op) {
                 break;
+            }
+
+            if op.is_postfix() {
+                let r_bp = self.postfix_binding_power(op)?.0;
+
+                if r_bp < min_bp {
+                    break;
+                }
+
+                self.advance()?;
+
+                lhs = self.postfix_looker(op, lhs)?;
+
+                continue;
             }
 
             let (l_pb, r_bp) = self.infix_binding_power(op)?;
@@ -130,6 +148,32 @@ impl Parser {
         Ok(match op {
             TokenType::LeftParenthesis | TokenType::Pipe => ((), 0),
             TokenType::Minus => ((), 5),
+            _ => {
+                return Err(Parse(ParseErr::BadToken {
+                    at: self.pointers.line,
+                    token: op,
+                }));
+            }
+        })
+    }
+
+    fn postfix_looker(&self, on: TokenType, lhs: HirExpr) -> CosmoResult<HirExpr> {
+        Ok(match on {
+            TokenType::Bang => postfix(lhs, on),
+
+            _ => {
+                return Err(CosmoErr::Parse(ParseErr::BadToken {
+                    at: self.pointers.line,
+                    token: on,
+                }));
+            }
+        })
+    }
+
+    fn postfix_binding_power(&self, op: TokenType) -> CosmoResult<(u8, ())> {
+        Ok(match op {
+            TokenType::Bang => (8, ()),
+
             _ => {
                 return Err(Parse(ParseErr::BadToken {
                     at: self.pointers.line,

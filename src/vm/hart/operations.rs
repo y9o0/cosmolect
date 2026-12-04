@@ -52,4 +52,31 @@ impl Vm {
 
         Ok(())
     }
+
+    pub fn postfix(&mut self, op: &str) -> CosmoResult<()> {
+        let rhs = self
+            .pop_checked()?
+            .to_num()
+            .expect("Expected a number, but found none!");
+
+        match op {
+            "!" => {
+                let mut num = rhs;
+
+                for i in 1..num as i64 {
+                    num *= i as f64;
+                }
+
+                self.stack.push(Values::Number(num))
+            }
+
+            _ => {
+                return Err(CosmoErr::Vm(VmErr::Unrecognized {
+                    message: format!("{}", op),
+                }));
+            }
+        }
+
+        Ok(())
+    }
 }

@@ -19,6 +19,11 @@ pub enum HirExpr {
 
     Abs(Box<HirExpr>),
 
+    PostFix {
+        expr: Box<HirExpr>,
+        op: TokenType,
+    },
+
     Ggv(String),
 }
 
@@ -62,6 +67,15 @@ impl Parser {
                     .expect("Expected an index, but found None!");
 
                 Ok(LowExpr::Ggv(*index))
+            }
+
+            HirExpr::PostFix { expr, op } => {
+                let le = self.to_lower_expr(*expr)?;
+
+                Ok(LowExpr::PostFix {
+                    expr: Box::new(le),
+                    op,
+                })
             }
         }
     }

@@ -23,7 +23,9 @@ pub enum TokenType {
     Print, // Print
     Def,   // def
 
-    Pi, // π | pi
+    Pi,    // π | pi
+    Euler, // e
+    Bang,  // !
 
     Eof,
 

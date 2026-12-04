@@ -51,12 +51,13 @@ impl Vm {
                 OpCodes::Divide => self.binary("/")?,
                 OpCodes::Negate => self.unary("-")?,
                 OpCodes::Pow => self.binary("^")?,
-                OpCodes::LessThan => self.binary(">")?,
-                OpCodes::LessThanEq => self.binary(">=")?,
-                OpCodes::GreaterThan => self.binary("<")?,
-                OpCodes::GreaterThanEq => self.binary("<=")?,
+                OpCodes::LessThan => self.binary("<")?,
+                OpCodes::LessThanEq => self.binary("<=")?,
+                OpCodes::GreaterThan => self.binary(">")?,
+                OpCodes::GreaterThanEq => self.binary(">=")?,
                 OpCodes::EqualEqual => self.binary("==")?,
                 OpCodes::NotEqual => self.binary("!=")?,
+                OpCodes::Factorial => self.postfix("!")?,
                 OpCodes::Abs => {
                     let v = self
                         .pop_checked()?

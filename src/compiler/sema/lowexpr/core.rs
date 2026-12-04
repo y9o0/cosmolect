@@ -19,4 +19,9 @@ pub enum LowExpr {
     Abs(Box<LowExpr>),
 
     Ggv(usize),
+
+    PostFix {
+        expr: Box<LowExpr>,
+        op: TokenType,
+    },
 }

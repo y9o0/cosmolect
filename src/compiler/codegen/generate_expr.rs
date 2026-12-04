@@ -45,6 +45,15 @@ impl ExprGen for Parser {
                 self.emit_constant(Values::Number(index as f64));
                 self.emit_byte(OpCodes::GetGlobal);
             }
+
+            LowExpr::PostFix { expr, op } => {
+                self.generate_expr(*expr)?;
+
+                match op {
+                    TokenType::Bang => self.emit_byte(OpCodes::Factorial),
+                    _ => return Err(CosmoErr::CodeGen(CodegenErr::BadToken { token: op })),
+                }
+            }
         }
 
         Ok(())

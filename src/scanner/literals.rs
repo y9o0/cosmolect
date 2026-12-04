@@ -49,6 +49,7 @@ impl Scanner {
             "print" => self.add_token(TokenType::Print),
             "def" => self.add_token(TokenType::Def),
             "pi" | "π" => self.add_token(TokenType::Pi),
+            "e" => self.add_token(TokenType::Euler),
             _ => self.add_token(TokenType::Identifier),
         }
 
