@@ -27,6 +27,7 @@ impl Scanner {
                     self.add_token(TokenType::Equal)
                 }
             }
+            ':' => self.add_token(TokenType::Colon),
             '^' => self.add_token(TokenType::Caret),
             '>' => {
                 if self.match_next('=') {

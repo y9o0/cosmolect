@@ -1,7 +1,7 @@
 # this is just a comment!
 
-def x = (| -((1 + 2) * 5 / 2) |)^2 / π * e;
-def y = 2^2^2;
+def x : Mass = ((| -((1 + 2) * 5 / 2) |)^2 / π * e);
+def y : Speed = 2^2^2;
 
 print(x);
 print(y);

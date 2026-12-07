@@ -7,6 +7,11 @@ pub struct Parser {
     pub tracker: Tracker,
 }
 
+pub enum Dimensions {
+    Mass,
+    Speed,
+}
+
 pub struct Tracker {
     pub var: Var,
 }
@@ -14,6 +19,7 @@ pub struct Tracker {
 pub struct Var {
     pub gv_table: HashMap<String, usize>,
     pub counter: usize,
+    pub uom: Vec<Dimensions>,
 }
 
 impl Var {
@@ -21,6 +27,7 @@ impl Var {
         Self {
             gv_table: HashMap::new(),
             counter: 0,
+            uom: Vec::new(),
         }
     }
 }

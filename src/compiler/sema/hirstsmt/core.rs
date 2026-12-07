@@ -5,7 +5,11 @@ use super::*;
 pub enum HirStmt {
     Print(HirExpr),
 
-    Def { name: String, expr: HirExpr },
+    Def {
+        name: String,
+        expr: HirExpr,
+        dimension: Option<Dimensions>,
+    },
 }
 
 impl Parser {
@@ -13,7 +17,11 @@ impl Parser {
         match hir {
             HirStmt::Print(x) => Ok(LowStmt::Print(self.to_lower_expr(x)?)),
 
-            HirStmt::Def { name, expr } => {
+            HirStmt::Def {
+                name,
+                expr,
+                dimension,
+            } => {
                 let low_expr = self.to_lower_expr(expr)?;
 
                 if self.tracker.var.gv_table.contains_key(&name) {
@@ -24,6 +32,10 @@ impl Parser {
                     .var
                     .gv_table
                     .insert(name, self.tracker.var.counter);
+
+                if let Some(uom) = dimension {
+                    self.tracker.var.uom.insert(self.tracker.var.counter, uom);
+                }
 
                 self.tracker.var.counter += 1;
 

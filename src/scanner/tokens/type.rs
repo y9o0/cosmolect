@@ -16,6 +16,7 @@ pub enum TokenType {
     GreaterThanEq,    // <=
     EqualEqual,       // ==
     NotEqual,         // !=
+    Colon,            // :
 
     Numbers,
     Identifier,

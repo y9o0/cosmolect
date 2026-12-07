@@ -11,7 +11,7 @@ use crate::scanner::{Token, core::Scanner};
 use crate::vm::{Chunk, OpCodes, Values, Vm};
 use crate::{error::CosmoErr::Parse, scanner::TokenType};
 use codegen::core::{ExprGen, StmtGen};
-pub use core::{Parser, compile};
+pub use core::{Dimensions, Parser, compile};
 use exprs::operations::*;
 use sema::{HirExpr, HirStmt, LowExpr, LowStmt};
 use std::collections::HashMap;

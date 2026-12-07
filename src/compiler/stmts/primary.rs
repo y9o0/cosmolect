@@ -13,10 +13,16 @@ impl Parser {
             }));
         }
 
+        if self.pointers.current.token_type == TokenType::Colon {
+            self.advance()?;
+        }
+
         self.expect(TokenType::Equal)?;
 
         let expr = self.parse(0)?;
 
         Ok(HirStmt::Def { name: name, expr })
     }
+
+    fn collect_dimension(&mut self) -> CosmoResult<HirExpr> {}
 }

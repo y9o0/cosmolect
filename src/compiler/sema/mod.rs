@@ -3,7 +3,7 @@ mod hirstsmt;
 mod lowexpr;
 mod lowstmt;
 
-use crate::compiler::Parser;
+use crate::compiler::{Dimensions, Parser};
 use crate::error::{CosmoErr, CosmoResult, HirExprErr};
 use crate::scanner::TokenType;
 
