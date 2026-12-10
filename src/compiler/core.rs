@@ -7,11 +7,6 @@ pub struct Parser {
     pub tracker: Tracker,
 }
 
-pub enum Dimensions {
-    Mass,
-    Speed,
-}
-
 pub struct Tracker {
     pub var: Var,
 }
@@ -19,7 +14,7 @@ pub struct Tracker {
 pub struct Var {
     pub gv_table: HashMap<String, usize>,
     pub counter: usize,
-    pub uom: Vec<Dimensions>,
+    pub dimensions: Vec<Dimensions>,
 }
 
 impl Var {
@@ -27,7 +22,7 @@ impl Var {
         Self {
             gv_table: HashMap::new(),
             counter: 0,
-            uom: Vec::new(),
+            dimensions: Vec::new(),
         }
     }
 }
@@ -125,13 +120,15 @@ impl Parser {
     }
 
     pub fn expect(&mut self, expected: TokenType) -> CosmoResult<()> {
-        if self.peek()?.token_type == expected {
-            self.advance()
-        } else {
+        let found = self.peek()?.token_type;
+
+        if found != expected {
             return Err(Parse(ParseErr::Expected {
                 exp: expected,
-                found: self.pointers.current.token_type,
+                found: found,
             }));
         }
+
+        self.advance()
     }
 }

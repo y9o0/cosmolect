@@ -25,7 +25,7 @@ impl Parser {
                 let low_expr = self.to_lower_expr(expr)?;
 
                 if self.tracker.var.gv_table.contains_key(&name) {
-                    return Err(Hir(HirExprErr::AlreadyExists { name }));
+                    return Err(Hir(HirErr::AlreadyExists { name }));
                 }
 
                 self.tracker
@@ -33,8 +33,11 @@ impl Parser {
                     .gv_table
                     .insert(name, self.tracker.var.counter);
 
-                if let Some(uom) = dimension {
-                    self.tracker.var.uom.insert(self.tracker.var.counter, uom);
+                if let Some(x) = dimension {
+                    self.tracker
+                        .var
+                        .dimensions
+                        .insert(self.tracker.var.counter, x);
                 }
 
                 self.tracker.var.counter += 1;

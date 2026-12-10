@@ -5,13 +5,18 @@ mod exprs;
 mod pratt;
 mod sema;
 mod stmts;
+mod uom;
 
-use crate::error::{CodegenErr, CosmoErr, CosmoResult, ParseErr};
+use crate::error::{CodegenErr, CosmoErr, CosmoResult, HirErr, ParseErr};
 use crate::scanner::{Token, core::Scanner};
 use crate::vm::{Chunk, OpCodes, Values, Vm};
 use crate::{error::CosmoErr::Parse, scanner::TokenType};
 use codegen::core::{ExprGen, StmtGen};
-pub use core::{Dimensions, Parser, compile};
 use exprs::operations::*;
 use sema::{HirExpr, HirStmt, LowExpr, LowStmt};
 use std::collections::HashMap;
+use uom::rules;
+pub use {
+    core::{Parser, compile},
+    uom::Dimensions,
+};

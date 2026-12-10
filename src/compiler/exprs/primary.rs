@@ -3,7 +3,7 @@ use std::f64::consts::{E, PI};
 use super::*;
 
 impl Parser {
-    pub fn numbers(&self) -> CosmoResult<HirExpr> {
+    pub fn numbers(&mut self) -> CosmoResult<HirExpr> {
         let num = &self.pointers.current.lexeme;
 
         let Ok(num) = num.parse::<f64>() else {
@@ -30,7 +30,6 @@ impl Parser {
 
     pub fn get_gv(&mut self) -> CosmoResult<HirExpr> {
         let name = self.pointers.current.lexeme.to_string();
-
         Ok(HirExpr::Ggv(name))
     }
 

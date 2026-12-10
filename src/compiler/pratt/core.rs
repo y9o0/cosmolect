@@ -1,27 +1,5 @@
 use super::*;
 
-impl TokenType {
-    pub fn is_comp(&self) -> bool {
-        matches!(
-            self,
-            TokenType::LessThan
-                | TokenType::LessThanEq
-                | TokenType::GreaterThan
-                | TokenType::GreaterThanEq
-                | TokenType::EqualEqual
-                | TokenType::NotEqual
-        )
-    }
-
-    pub fn is_mconstants(&self) -> bool {
-        matches!(self, TokenType::Pi | TokenType::Euler)
-    }
-
-    pub fn is_postfix(&self) -> bool {
-        matches!(self, TokenType::Bang)
-    }
-}
-
 impl Parser {
     pub fn parse(&mut self, min_bp: u8) -> CosmoResult<HirExpr> {
         self.advance()?;
