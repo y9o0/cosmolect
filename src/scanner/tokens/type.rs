@@ -28,8 +28,9 @@ pub enum TokenType {
     Euler, // e
     Bang,  // !
 
-    Mass,  // mass
-    Speed, // speed
+    Mass,     // mass
+    Speed,    // speed
+    Momentum, // Momentum
 
     Eof,
 

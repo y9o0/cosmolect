@@ -1,48 +1,45 @@
 use super::*;
 
-pub(in crate::compiler::uom) fn add_rules(v1: &Dimensions, v2: &Dimensions) -> CosmoResult<()> {
-    match (v1, v2) {
+pub(in crate::compiler::uom) fn add_rules(v1: Value, v2: Value) -> Option<Warnings> {
+    match (v1.1, v2.1) {
         (Dimensions::Mass, Dimensions::Speed) | (Dimensions::Speed, Dimensions::Mass) => {
-            Err(CosmoErr::Hir(HirErr::Incompatible {
-                v1: *v1,
-                op: TokenType::Plus,
-                v2: *v2,
-            }))
+            Some(Warnings::Unmeaningful {
+                v1,
+                op: "+".to_string(),
+                v2,
+            })
         }
 
-        _ => Ok(()),
+        _ => None,
     }
 }
 
-pub(in crate::compiler::uom) fn subtract_rules(
-    v1: &Dimensions,
-    v2: &Dimensions,
-) -> CosmoResult<()> {
-    match (v1, v2) {
+pub(in crate::compiler::uom) fn subtract_rules(v1: Value, v2: Value) -> Option<Warnings> {
+    match (v1.1, v2.1) {
         (Dimensions::Mass, Dimensions::Speed) | (Dimensions::Speed, Dimensions::Mass) => {
-            Err(CosmoErr::Hir(HirErr::Incompatible {
-                v1: *v1,
-                op: TokenType::Plus,
-                v2: *v2,
-            }))
+            Some(Warnings::Unmeaningful {
+                v1,
+                op: "-".to_string(),
+                v2,
+            })
         }
 
-        _ => Ok(()),
+        _ => None,
     }
 }
 
 pub(in crate::compiler::uom) fn compression_rules(
-    v1: &Dimensions,
+    v1: Value,
     op: &TokenType,
-    v2: &Dimensions,
-) -> CosmoResult<()> {
-    if v1 != v2 {
-        return Err(CosmoErr::Hir(HirErr::Incompatible {
-            v1: *v1,
-            op: *op,
-            v2: *v2,
-        }));
+    v2: Value,
+) -> Option<Warnings> {
+    if v1.1 != v2.1 {
+        return Some(Warnings::Unmeaningful {
+            v1,
+            op: op.to_symbol()?,
+            v2,
+        });
     }
 
-    Ok(())
+    None
 }

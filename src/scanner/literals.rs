@@ -52,6 +52,7 @@ impl Scanner {
             "e" => self.add_token(TokenType::Euler),
             "Mass" => self.add_token(TokenType::Mass),
             "Speed" => self.add_token(TokenType::Speed),
+            "Momentum" => self.add_token(TokenType::Momentum),
             _ => self.add_token(TokenType::Identifier),
         }
 

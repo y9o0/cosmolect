@@ -1,4 +1,4 @@
-use crate::compiler::uom::rules::compression_rules;
+use crate::compiler::uom::{combinations::mul_comb, rules::compression_rules};
 
 use super::*;
 
@@ -6,16 +6,22 @@ use super::*;
 pub enum Dimensions {
     Mass,
     Speed,
+    Momentum,
 }
 
-pub fn rules(v1: Dimensions, op: TokenType, v2: Dimensions) -> CosmoResult<()> {
+pub fn rules(v1: Value, op: TokenType, v2: Value) -> Option<Warnings> {
     match op {
-        TokenType::Plus => add_rules(&v1, &v2)?,
-        TokenType::Minus => subtract_rules(&v1, &v2)?,
-        x if x.is_comp() => compression_rules(&v1, &op, &v2)?,
+        TokenType::Plus => add_rules(v1, v2),
+        TokenType::Minus => subtract_rules(v1, v2),
+        x if x.is_comp() => compression_rules(v1, &op, v2),
 
-        _ => return Err(CosmoErr::Hir(HirErr::BadToken { token: op })),
+        _ => None,
     }
+}
 
-    Ok(())
+pub fn combine(v1: Dimensions, op: TokenType, v2: Dimensions) -> Option<Dimensions> {
+    match op {
+        TokenType::Asterisk => mul_comb(v1, v2),
+        _ => None,
+    }
 }

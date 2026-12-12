@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::{compiler::Dimensions, scanner::TokenType};
+use crate::scanner::TokenType;
 pub type CosmoResult<T> = std::result::Result<T, CosmoErr>;
 
 #[derive(Debug, thiserror::Error)]
@@ -70,17 +70,6 @@ pub enum HirErr {
     NotFound { message: String },
     #[error("the value '{}' already exist!", name)]
     AlreadyExists { name: String },
-    #[error(
-        "Incompatible: the operation '{:?}' betweem '{:?}' and '{:?}' is incompatible",
-        op,
-        v1,
-        v2
-    )]
-    Incompatible {
-        v1: Dimensions,
-        op: TokenType,
-        v2: Dimensions,
-    },
-    #[error("BadToken : '{:?}'", token)]
-    BadToken { token: TokenType },
+    #[error("{}", message)]
+    Expected { message: String },
 }

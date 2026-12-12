@@ -5,6 +5,7 @@ pub struct Parser {
     pub pointers: Pointers,
     pub chunk: Chunk,
     pub tracker: Tracker,
+    pub warnings: Vec<Warnings>,
 }
 
 pub struct Tracker {
@@ -74,6 +75,11 @@ pub fn compile(source: &str) -> CosmoResult<()> {
 
     parser.emit_byte(OpCodes::Return);
 
+    parser.warnings.iter().for_each(|w| {
+        println!("{}", w);
+        println!()
+    });
+
     let chunk = parser.chunk;
     Vm::new().interpret(chunk)?;
 
@@ -87,6 +93,7 @@ impl Parser {
             pointers: Pointers::new(),
             chunk: Chunk::new(),
             tracker: Tracker::new(),
+            warnings: Vec::new(),
         }
     }
 

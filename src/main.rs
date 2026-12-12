@@ -8,6 +8,7 @@ mod compiler;
 mod error;
 mod scanner;
 mod vm;
+mod warning;
 
 fn main() -> CosmoResult<()> {
     let path = std::env::args().nth(1);

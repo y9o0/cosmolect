@@ -1,5 +1,7 @@
 use super::*;
 
+use crate::{compiler::uom::combine, warning::Value as Wvalue};
+
 #[derive(Debug)]
 pub enum HirExpr {
     Number(f64),
@@ -28,41 +30,77 @@ pub enum HirExpr {
 }
 
 impl Parser {
-    pub fn to_lower_expr(&mut self, hir: HirExpr) -> CosmoResult<LowExpr> {
+    pub fn to_lower_expr(&mut self, hir: HirExpr) -> CosmoResult<Lower> {
         match hir {
             HirExpr::Binary { lhs, op, rhs } => {
                 let lhs = self.to_lower_expr(*lhs)?;
                 let rhs = self.to_lower_expr(*rhs)?;
 
                 if let (Some(v1), Some(v2)) = (
-                    Self::get_index_from_var(&lhs),
-                    Self::get_index_from_var(&rhs),
+                    Self::get_index_from_var(&lhs.expr),
+                    Self::get_index_from_var(&rhs.expr),
                 ) {
-                    if let (Some(lhs_dim), Some(rhs_dim)) = (
-                        self.tracker.var.dimensions.get(v1),
-                        self.tracker.var.dimensions.get(v2),
+                    if let ((Some(lhs_dim), Some(rhs_dim)), (Some(lhs_name), Some(rhs_name))) = (
+                        (
+                            self.tracker.var.dimensions.get(v1),
+                            self.tracker.var.dimensions.get(v2),
+                        ),
+                        (
+                            self.tracker.var.gv_table.iter().find(|s| *s.1 == v1),
+                            self.tracker.var.gv_table.iter().find(|s| *s.1 == v2),
+                        ),
                     ) {
-                        rules(*lhs_dim, op, *rhs_dim)?;
+                        let v1 = Wvalue::from((lhs_name.0.to_string(), *lhs_dim));
+                        let v2 = Wvalue::from((rhs_name.0.to_string(), *rhs_dim));
+
+                        if let Some(x) = rules(v1, op, v2) {
+                            self.warnings.push(x);
+                        }
                     }
                 }
 
-                Ok(LowExpr::Binary {
-                    lhs: Box::new(lhs),
+                let mut dim: Option<Dimensions> = None;
+                if let (Some(v1), Some(v2)) = (lhs.dim, rhs.dim) {
+                    dim = combine(v1, op, v2)
+                }
+
+                let lexpr = LowExpr::Binary {
+                    lhs: Box::new(lhs.expr),
                     op,
-                    rhs: Box::new(rhs),
-                })
+                    rhs: Box::new(rhs.expr),
+                };
+
+                Ok(Lower::from(lexpr, dim))
             }
 
-            HirExpr::Number(n) => Ok(LowExpr::Number(n)),
+            HirExpr::Number(n) => Ok(Lower::from(LowExpr::Number(n), None)),
 
-            HirExpr::Groping(x) => Ok(LowExpr::Groping(Box::new(self.to_lower_expr(*x)?))),
+            HirExpr::Groping(x) => {
+                let le = self.to_lower_expr(*x)?;
 
-            HirExpr::Unary { op, rhs } => Ok(LowExpr::Unary {
-                op,
-                rhs: Box::new(self.to_lower_expr(*rhs)?),
-            }),
+                let lexpr = LowExpr::Groping(Box::new(le.expr));
 
-            HirExpr::Abs(x) => Ok(LowExpr::Abs(Box::new(self.to_lower_expr(*x)?))),
+                Ok(Lower::from(lexpr, le.dim))
+            }
+
+            HirExpr::Unary { op, rhs } => {
+                let le = self.to_lower_expr(*rhs)?;
+
+                let lexpr = LowExpr::Unary {
+                    op,
+                    rhs: Box::new(le.expr),
+                };
+
+                Ok(Lower::from(lexpr, le.dim))
+            }
+
+            HirExpr::Abs(x) => {
+                let le = self.to_lower_expr(*x)?;
+
+                let lexpr = LowExpr::Abs(Box::new(le.expr));
+
+                Ok(Lower::from(lexpr, le.dim))
+            }
 
             HirExpr::Ggv(name) => {
                 if !self.tracker.var.gv_table.contains_key(&name) {
@@ -78,15 +116,20 @@ impl Parser {
                     .get(&name)
                     .expect("Expected an index, but found None!");
 
-                Ok(LowExpr::Ggv(*index))
+                let dim = self.tracker.var.dimensions.get(*index);
+
+                Ok(Lower::from(LowExpr::Ggv(*index), dim.map(|x| *x)))
             }
 
             HirExpr::PostFix { expr, op } => {
                 let le = self.to_lower_expr(*expr)?;
 
-                Ok(LowExpr::PostFix {
-                    expr: Box::new(le),
-                    op,
+                Ok(Lower {
+                    expr: LowExpr::PostFix {
+                        expr: Box::new(le.expr),
+                        op,
+                    },
+                    dim: le.dim,
                 })
             }
         }

@@ -40,6 +40,7 @@ impl Parser {
         let dim = match self.pointers.current.token_type {
             TokenType::Speed => Dimensions::Speed,
             TokenType::Mass => Dimensions::Mass,
+            TokenType::Momentum => Dimensions::Momentum,
             _ => {
                 return Err(Parse(ParseErr::BadToken {
                     at: self.pointers.current.line as usize,

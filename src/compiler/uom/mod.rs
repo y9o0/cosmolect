@@ -1,6 +1,8 @@
+mod combinations;
 mod core;
 mod rules;
 use super::*;
 
-pub use core::{Dimensions, rules};
-use rules::{add_rules, subtract_rules};
+use crate::warning::Value;
+pub use core::{Dimensions, combine, rules};
+use rules::*;

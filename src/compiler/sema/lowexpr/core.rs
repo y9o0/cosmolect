@@ -25,3 +25,14 @@ pub enum LowExpr {
         op: TokenType,
     },
 }
+
+pub struct Lower {
+    pub expr: LowExpr,
+    pub dim: Option<Dimensions>,
+}
+
+impl Lower {
+    pub fn from(expr: LowExpr, dim: Option<Dimensions>) -> Lower {
+        Lower { expr, dim }
+    }
+}
