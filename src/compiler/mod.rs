@@ -16,8 +16,9 @@ use codegen::core::{ExprGen, StmtGen};
 use exprs::operations::*;
 use sema::{HirExpr, HirStmt, LowExpr, LowStmt};
 use std::collections::HashMap;
-use uom::rules;
+use uom::*;
+
 pub use {
     core::{Parser, compile},
-    uom::Dimensions,
+    uom::{Dimensions, Units},
 };

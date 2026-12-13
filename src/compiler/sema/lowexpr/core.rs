@@ -1,7 +1,9 @@
 use super::*;
 
 pub enum LowExpr {
-    Number(f64),
+    Number {
+        value: f64,
+    },
 
     Binary {
         lhs: Box<LowExpr>,
@@ -29,10 +31,11 @@ pub enum LowExpr {
 pub struct Lower {
     pub expr: LowExpr,
     pub dim: Option<Dimensions>,
+    pub uni: Option<Units>,
 }
 
 impl Lower {
-    pub fn from(expr: LowExpr, dim: Option<Dimensions>) -> Lower {
-        Lower { expr, dim }
+    pub fn from(expr: LowExpr, dim: Option<Dimensions>, uni: Option<Units>) -> Lower {
+        Lower { expr, dim, uni }
     }
 }

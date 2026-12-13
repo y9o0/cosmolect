@@ -41,6 +41,9 @@ impl Parser {
             TokenType::Speed => Dimensions::Speed,
             TokenType::Mass => Dimensions::Mass,
             TokenType::Momentum => Dimensions::Momentum,
+            TokenType::Length => Dimensions::Length,
+            TokenType::Time => Dimensions::Time,
+
             _ => {
                 return Err(Parse(ParseErr::BadToken {
                     at: self.pointers.current.line as usize,

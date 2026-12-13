@@ -13,7 +13,17 @@ impl Parser {
             }));
         };
 
-        Ok(HirExpr::Number(num))
+        let mut unit: Option<Units> = None;
+        if self.peek()?.token_type.is_unit() {
+            self.advance()?;
+            let unit_token = self.parse_unit()?;
+
+            self.pointers.current.token_type = unit_token;
+
+            unit = Some(self.pointers.current.to_unit()?);
+        }
+
+        Ok(HirExpr::Number { value: num, unit })
     }
 
     pub fn groping(&mut self, expr: HirExpr) -> CosmoResult<HirExpr> {
@@ -35,8 +45,14 @@ impl Parser {
 
     pub fn math_constants(&mut self, tok: TokenType) -> CosmoResult<HirExpr> {
         Ok(match tok {
-            TokenType::Pi => HirExpr::Number(PI),
-            TokenType::Euler => HirExpr::Number(E),
+            TokenType::Pi => HirExpr::Number {
+                value: PI,
+                unit: None,
+            },
+            TokenType::Euler => HirExpr::Number {
+                value: E,
+                unit: None,
+            },
 
             _ => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {
@@ -45,5 +61,32 @@ impl Parser {
                 }));
             }
         })
+    }
+
+    pub fn parse_unit(&mut self) -> CosmoResult<TokenType> {
+        let cur_unit = self.pointers.current.token_type;
+
+        let mut unit: Option<TokenType> = None;
+        if self.peek()?.token_type == TokenType::Slash {
+            self.advance()?;
+            let op = self.pointers.current.token_type;
+
+            if self.peek()?.token_type.is_unit() {
+                self.advance()?;
+
+                let sec_unit = self.pointers.current.token_type;
+
+                unit = Some(combine_units(
+                    self.pointers.current.line as usize,
+                    cur_unit,
+                    op,
+                    sec_unit,
+                )?);
+            }
+        } else {
+            unit = Some(cur_unit)
+        }
+
+        Ok(unit.expect("Expected a unit found, but found none!"))
     }
 }

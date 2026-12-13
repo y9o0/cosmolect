@@ -31,6 +31,12 @@ pub enum TokenType {
     Mass,     // mass
     Speed,    // speed
     Momentum, // Momentum
+    Time,     // Time
+    Length,   // Length
+
+    Cm,   // cm
+    Sec,  // s
+    CMpS, // cm/s
 
     Eof,
 

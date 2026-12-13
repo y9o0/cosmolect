@@ -3,7 +3,9 @@ use super::*;
 impl ExprGen for Parser {
     fn generate_expr(&mut self, lower_expr: LowExpr) -> CosmoResult<()> {
         match lower_expr {
-            LowExpr::Number(n) => self.emit_constant(Values::Number(n)),
+            LowExpr::Number { value } => {
+                self.emit_constant(Values::Number(value));
+            }
 
             LowExpr::Binary { lhs, op, rhs } => {
                 self.generate_expr(*lhs)?;

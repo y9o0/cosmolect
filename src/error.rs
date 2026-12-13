@@ -72,4 +72,8 @@ pub enum HirErr {
     AlreadyExists { name: String },
     #[error("{}", message)]
     Expected { message: String },
+    #[error("BadToken : found at -> '{}' and was -> '{:?}'", at, token)]
+    BadToken { at: usize, token: TokenType },
+    #[error("Unrecognized : {} at line '{}'", message, line)]
+    Unrecognized { message: String, line: usize },
 }

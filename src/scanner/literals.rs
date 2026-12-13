@@ -53,6 +53,10 @@ impl Scanner {
             "Mass" => self.add_token(TokenType::Mass),
             "Speed" => self.add_token(TokenType::Speed),
             "Momentum" => self.add_token(TokenType::Momentum),
+            "cm" => self.add_token(TokenType::Cm),
+            "s" => self.add_token(TokenType::Sec),
+            "Time" => self.add_token(TokenType::Time),
+            "Length" => self.add_token(TokenType::Length),
             _ => self.add_token(TokenType::Identifier),
         }
 

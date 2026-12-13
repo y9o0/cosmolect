@@ -54,6 +54,10 @@ impl TokenType {
     pub fn is_postfix(&self) -> bool {
         matches!(self, TokenType::Bang)
     }
+
+    pub fn is_unit(&self) -> bool {
+        matches!(self, TokenType::Cm | TokenType::Sec | TokenType::CMpS)
+    }
 }
 
 impl TokenType {
