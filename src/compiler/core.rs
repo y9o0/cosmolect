@@ -15,7 +15,7 @@ pub struct Tracker {
 pub struct Var {
     pub gv_table: HashMap<String, usize>,
     pub counter: usize,
-    pub dimensions: Vec<Dimensions>,
+    pub uom: Vec<(Dimensions, Option<Units>)>,
 }
 
 impl Var {
@@ -23,7 +23,7 @@ impl Var {
         Self {
             gv_table: HashMap::new(),
             counter: 0,
-            dimensions: Vec::new(),
+            uom: Vec::new(),
         }
     }
 }

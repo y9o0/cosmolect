@@ -34,9 +34,18 @@ pub enum TokenType {
     Time,     // Time
     Length,   // Length
 
-    Cm,   // cm
-    Sec,  // s
-    CMpS, // cm/s
+    Cm,       // cm
+    Sec,      // s
+    NSec,     // ns
+    MicroSec, // µs | microS
+    MilliSec, // ms
+    KiloSec,  // ks
+    Minute,   // min
+    Hour,     // h
+    Day,      // day
+    Week,     // week
+    Month,    // month
+    CMpS,     // cm/s
 
     Eof,
 

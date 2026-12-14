@@ -9,6 +9,7 @@ pub enum HirStmt {
         name: String,
         expr: HirExpr,
         dimension: Option<Dimensions>,
+        unit: Option<Units>,
     },
 }
 
@@ -21,6 +22,7 @@ impl Parser {
                 name,
                 expr,
                 dimension,
+                unit,
             } => {
                 let low_expr = self.to_lower_expr(expr)?;
 
@@ -36,16 +38,27 @@ impl Parser {
                 if let Some(x) = dimension {
                     self.tracker
                         .var
-                        .dimensions
-                        .insert(self.tracker.var.counter, x);
+                        .uom
+                        .insert(self.tracker.var.counter, (x, unit));
                 } else if let Some(x) = low_expr.dim {
                     self.tracker
                         .var
-                        .dimensions
-                        .insert(self.tracker.var.counter, x);
+                        .uom
+                        .insert(self.tracker.var.counter, (x, low_expr.uni));
                 }
 
                 if let (Some(x), Some(y)) = (dimension, low_expr.dim) {
+                    if x != y {
+                        return Err(Hir(HirErr::Expected {
+                            message: format!(
+                                "The variable '{}' expectes '{:?}' but found '{:?}'",
+                                name, x, y
+                            ),
+                        }));
+                    }
+                }
+
+                if let (Some(x), Some(y)) = (unit, low_expr.uni) {
                     if x != y {
                         return Err(Hir(HirErr::Expected {
                             message: format!(

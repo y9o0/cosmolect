@@ -14,24 +14,33 @@ pub enum Dimensions {
     Length,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Units {
     Speed(SpeedUnits),
     Time(TimeUnits),
     Length(LengthUnits),
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpeedUnits {
     CMpS,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TimeUnits {
+    NanoSec,
+    MicroSec,
+    MilliSec,
     Sec,
+    KiloSec,
+    Min,
+    Hour,
+    Day,
+    Week,
+    Month,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LengthUnits {
     Cm,
 }
@@ -60,6 +69,15 @@ impl Token {
             TokenType::CMpS => Ok(Units::Speed(SpeedUnits::CMpS)),
             TokenType::Cm => Ok(Units::Length(LengthUnits::Cm)),
             TokenType::Sec => Ok(Units::Time(TimeUnits::Sec)),
+            TokenType::Minute => Ok(Units::Time(TimeUnits::Min)),
+            TokenType::Hour => Ok(Units::Time(TimeUnits::Hour)),
+            TokenType::Day => Ok(Units::Time(TimeUnits::Day)),
+            TokenType::Month => Ok(Units::Time(TimeUnits::Month)),
+            TokenType::MilliSec => Ok(Units::Time(TimeUnits::MilliSec)),
+            TokenType::MicroSec => Ok(Units::Time(TimeUnits::MicroSec)),
+            TokenType::NSec => Ok(Units::Time(TimeUnits::NanoSec)),
+            TokenType::KiloSec => Ok(Units::Time(TimeUnits::KiloSec)),
+            TokenType::Week => Ok(Units::Time(TimeUnits::Week)),
 
             _ => {
                 return Err(Parse(ParseErr::BadToken {
@@ -107,7 +125,7 @@ pub fn combine_units(
     }
 }
 
-pub type NumberUnit = (f64, Units);
+pub type NumberUnit = (String, Units);
 
 pub fn operations(
     line: usize,

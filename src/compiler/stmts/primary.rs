@@ -15,9 +15,13 @@ impl Parser {
         self.advance()?;
 
         let mut dim: Option<Dimensions> = None;
+        let mut unit: Option<Units> = None;
         if self.pointers.current.token_type == TokenType::Colon {
             self.advance()?;
-            dim = Some(self.collect_dimension()?);
+            let collected = self.collect_dimension()?;
+
+            dim = Some(collected.0);
+            unit = collected.1
         }
 
         if self.pointers.current.token_type != TokenType::Equal {
@@ -33,10 +37,11 @@ impl Parser {
             name: name,
             expr,
             dimension: dim,
+            unit,
         })
     }
 
-    fn collect_dimension(&mut self) -> CosmoResult<Dimensions> {
+    fn collect_dimension(&mut self) -> CosmoResult<(Dimensions, Option<Units>)> {
         let dim = match self.pointers.current.token_type {
             TokenType::Speed => Dimensions::Speed,
             TokenType::Mass => Dimensions::Mass,
@@ -54,6 +59,21 @@ impl Parser {
 
         self.advance()?;
 
-        Ok(dim)
+        let mut uni: Option<Units> = None;
+        if self.pointers.current.token_type == TokenType::LeftParenthesis {
+            self.advance()?;
+
+            let unit_token = self.parse_unit()?;
+
+            self.pointers.current.token_type = unit_token;
+
+            uni = Some(self.pointers.current.to_unit()?);
+
+            self.expect(TokenType::RightParenthesis)?;
+
+            self.advance()?;
+        }
+
+        Ok((dim, uni))
     }
 }

@@ -50,21 +50,27 @@ impl Parser {
                     Self::get_index_from_var(&l_lhs.expr),
                     Self::get_index_from_var(&l_rhs.expr),
                 ) {
-                    if let ((Some(lhs_dim), Some(rhs_dim)), (Some(lhs_name), Some(rhs_name))) = (
-                        (
-                            self.tracker.var.dimensions.get(v1),
-                            self.tracker.var.dimensions.get(v2),
-                        ),
+                    if let ((Some(lhs_inf), Some(rhs_inf)), (Some(lhs_name), Some(rhs_name))) = (
+                        (self.tracker.var.uom.get(v1), self.tracker.var.uom.get(v2)),
                         (
                             self.tracker.var.gv_table.iter().find(|s| *s.1 == v1),
                             self.tracker.var.gv_table.iter().find(|s| *s.1 == v2),
                         ),
                     ) {
-                        let v1 = Wvalue::from((lhs_name.0.to_string(), *lhs_dim));
-                        let v2 = Wvalue::from((rhs_name.0.to_string(), *rhs_dim));
+                        let v1 = Wvalue::from((lhs_name.0.to_string(), lhs_inf.0));
+                        let v2 = Wvalue::from((rhs_name.0.to_string(), rhs_inf.0));
 
                         if let Some(x) = rules(v1, op, v2) {
                             self.warnings.push(x);
+                        }
+
+                        if let (Some(x), Some(y)) = (lhs_inf.1, rhs_inf.1) {
+                            unit = Some(operations(
+                                self.pointers.current.line as usize,
+                                (lhs_name.0.to_string(), x),
+                                op,
+                                (rhs_name.0.to_string(), y),
+                            )?);
                         }
                     }
                 }
@@ -140,9 +146,14 @@ impl Parser {
                     .get(&name)
                     .expect("Expected an index, but found None!");
 
-                let dim = self.tracker.var.dimensions.get(*index);
+                let var = self.tracker.var.uom.get(*index);
 
-                Ok(Lower::from(LowExpr::Ggv(*index), dim.map(|x| *x), None))
+                let mut unit: Option<Units> = None;
+                if let Some(uni) = var.map(|y| y.1) {
+                    unit = uni;
+                }
+
+                Ok(Lower::from(LowExpr::Ggv(*index), var.map(|x| x.0), unit))
             }
 
             HirExpr::PostFix { expr, op } => {
@@ -176,6 +187,6 @@ impl Parser {
             return None;
         };
 
-        Some(NumberUnit::from((*value, unit)))
+        Some(NumberUnit::from((value.to_string(), unit)))
     }
 }

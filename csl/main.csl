@@ -1,8 +1,9 @@
 # this is just a comment!
 
-def tim : Time = 10s;
-def len : Length = 10cm;
-def speed : Speed = tim / len;
+def tim : Time(s) = 10s;
+def len : Length(cm) = 10cm;
+def speed : Speed(cm/s) = len / tim;
+
 print(speed);
 
 def x : Mass = (((| -(((1 + 2) * 5) / 2)| ^ 2 ) / π ) * e);
