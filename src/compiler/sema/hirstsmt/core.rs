@@ -8,8 +8,7 @@ pub enum HirStmt {
     Def {
         name: String,
         expr: HirExpr,
-        dimension: Option<Dimensions>,
-        unit: Option<Units>,
+        units: Units,
     },
 }
 
@@ -18,12 +17,7 @@ impl Parser {
         match hir {
             HirStmt::Print(x) => Ok(LowStmt::Print(self.to_lower_expr(x)?.expr)),
 
-            HirStmt::Def {
-                name,
-                expr,
-                dimension,
-                unit,
-            } => {
+            HirStmt::Def { name, expr, units } => {
                 let low_expr = self.to_lower_expr(expr)?;
 
                 if self.tracker.var.gv_table.contains_key(&name) {
@@ -33,41 +27,30 @@ impl Parser {
                 self.tracker
                     .var
                     .gv_table
-                    .insert(name.clone(), self.tracker.var.counter);
+                    .insert(name, self.tracker.var.counter);
 
-                if let Some(x) = dimension {
-                    self.tracker
-                        .var
-                        .uom
-                        .insert(self.tracker.var.counter, (x, unit));
-                } else if let Some(x) = low_expr.dim {
-                    self.tracker
-                        .var
-                        .uom
-                        .insert(self.tracker.var.counter, (x, low_expr.uni));
-                }
+                let unit: Units;
+                if units.unit != NONE_UNI {
+                    unit = units;
 
-                if let (Some(x), Some(y)) = (dimension, low_expr.dim) {
-                    if x != y {
-                        return Err(Hir(HirErr::Expected {
+                    if units.unit != low_expr.unit.unit {
+                        return Err(Parse(ParseErr::Unexpected {
+                            at: self.pointers.current.line as usize,
                             message: format!(
-                                "The variable '{}' expectes '{:?}' but found '{:?}'",
-                                name, x, y
+                                "Expected '{}' but found '{}'",
+                                from_unit(units),
+                                from_unit(low_expr.unit)
                             ),
                         }));
                     }
+                } else {
+                    unit = low_expr.unit;
                 }
 
-                if let (Some(x), Some(y)) = (unit, low_expr.uni) {
-                    if x != y {
-                        return Err(Hir(HirErr::Expected {
-                            message: format!(
-                                "The variable '{}' expectes '{:?}' but found '{:?}'",
-                                name, x, y
-                            ),
-                        }));
-                    }
-                }
+                self.tracker
+                    .var
+                    .units
+                    .insert(self.tracker.var.counter, unit);
 
                 self.tracker.var.counter += 1;
 

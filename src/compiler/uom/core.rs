@@ -1,144 +1,118 @@
-use crate::{
-    compiler::uom::{combinations::mul_comb, operations::div_units, rules::compression_rules},
-    error::CosmoErr::Hir,
-};
-
 use super::*;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Dimensions {
-    Mass,
-    Speed,
-    Momentum,
-    Time,
-    Length,
-}
+// mass, length, time
+pub type Unit = (i8, i8, i8);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Units {
-    Speed(SpeedUnits),
-    Time(TimeUnits),
-    Length(LengthUnits),
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SpeedUnits {
-    CMpS,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TimeUnits {
-    NanoSec,
-    MicroSec,
-    MilliSec,
-    Sec,
-    KiloSec,
-    Min,
-    Hour,
-    Day,
-    Week,
-    Month,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LengthUnits {
-    Cm,
+#[derive(Debug, Copy, Clone)]
+pub struct Units {
+    pub unit: Unit,
+    pub scale: f64,
 }
 
 impl Units {
-    pub fn to_dim(&self, token: &Token) -> CosmoResult<Dimensions> {
-        match self {
-            Self::Speed(_) => Ok(Dimensions::Speed),
-            Self::Time(_) => Ok(Dimensions::Time),
-            Self::Length(_) => Ok(Dimensions::Length),
+    pub fn from(unit: Unit, scale: f64) -> Self {
+        Self { unit, scale }
+    }
 
-            #[allow(warnings)]
-            _ => {
-                return Err(CosmoErr::Hir(HirErr::BadToken {
-                    at: token.line as usize,
-                    token: token.token_type,
-                }));
-            }
+    pub fn none() -> Self {
+        Self {
+            unit: NONE_UNI,
+            scale: 1.0,
         }
     }
 }
 
-impl Token {
-    pub fn to_unit(&self) -> CosmoResult<Units> {
-        match self.token_type {
-            TokenType::CMpS => Ok(Units::Speed(SpeedUnits::CMpS)),
-            TokenType::Cm => Ok(Units::Length(LengthUnits::Cm)),
-            TokenType::Sec => Ok(Units::Time(TimeUnits::Sec)),
-            TokenType::Minute => Ok(Units::Time(TimeUnits::Min)),
-            TokenType::Hour => Ok(Units::Time(TimeUnits::Hour)),
-            TokenType::Day => Ok(Units::Time(TimeUnits::Day)),
-            TokenType::Month => Ok(Units::Time(TimeUnits::Month)),
-            TokenType::MilliSec => Ok(Units::Time(TimeUnits::MilliSec)),
-            TokenType::MicroSec => Ok(Units::Time(TimeUnits::MicroSec)),
-            TokenType::NSec => Ok(Units::Time(TimeUnits::NanoSec)),
-            TokenType::KiloSec => Ok(Units::Time(TimeUnits::KiloSec)),
-            TokenType::Week => Ok(Units::Time(TimeUnits::Week)),
+pub const MASS_UNI: Unit = (1, 0, 0);
+pub const LENGTH_UNI: Unit = (0, 1, 0);
+pub const TIME_UNI: Unit = (0, 0, 1);
+pub const NONE_UNI: Unit = (0, 0, 0);
 
-            _ => {
-                return Err(Parse(ParseErr::BadToken {
-                    at: self.line as usize,
-                    token: self.token_type,
-                }));
-            }
+impl std::ops::Mul for Units {
+    type Output = Units;
+
+    fn mul(self, rhs: Self) -> Self::Output {
+        let unit = (
+            self.unit.0 + rhs.unit.0,
+            self.unit.1 + rhs.unit.1,
+            self.unit.2 + rhs.unit.2,
+        );
+
+        Units::from(unit, self.scale * rhs.scale)
+    }
+}
+
+impl std::ops::Div for Units {
+    type Output = Units;
+
+    fn div(self, rhs: Self) -> Self::Output {
+        let unit = (
+            self.unit.0 - rhs.unit.0,
+            self.unit.1 - rhs.unit.1,
+            self.unit.2 - rhs.unit.2,
+        );
+
+        Units::from(unit, self.scale / rhs.scale)
+    }
+}
+
+pub fn to_unit(line: usize, identifier: &str) -> CosmoResult<(Unit, f64)> {
+    let result = match identifier {
+        "g" | "gram" => (MASS_UNI, 1.0),
+        "kg" | "Kilogram" => (MASS_UNI, 1000.0),
+
+        _ => {
+            return Err(CosmoErr::Hir(HirErr::Unrecognized {
+                message: format!("the identifier '{}' is unrecognized as a unit!", identifier),
+                line,
+            }));
         }
-    }
+    };
+
+    Ok(result)
 }
 
-pub fn rules(v1: Value, op: TokenType, v2: Value) -> Option<Warnings> {
-    match op {
-        TokenType::Plus => add_rules(v1, v2),
-        TokenType::Minus => subtract_rules(v1, v2),
-        x if x.is_comp() => compression_rules(v1, &op, v2),
+pub fn from_unit(unit: Units) -> String {
+    let result = match (unit.unit, unit.scale) {
+        (MASS_UNI, 1.0) => "gram",
+        (MASS_UNI, 1000.0) => "kilogram",
 
-        _ => None,
-    }
+        _ => &format!("{:?} {}", unit.unit, unit.scale),
+    };
+
+    result.to_string()
 }
 
-pub fn combine(v1: Dimensions, op: TokenType, v2: Dimensions) -> Option<Dimensions> {
-    match op {
-        TokenType::Asterisk => mul_comb(v1, v2),
-        _ => None,
-    }
-}
-
-pub fn combine_units(
-    line: usize,
-    uni1: TokenType,
-    op: TokenType,
-    uni2: TokenType,
-) -> CosmoResult<TokenType> {
-    match (uni1, op, uni2) {
-        (TokenType::Cm, TokenType::Slash, TokenType::Sec) => Ok(TokenType::CMpS),
-        _ => Err(Parse(ParseErr::Unexpected {
-            at: line,
-
+fn check_op(line: usize, v1: &Units, op: &TokenType, v2: &Units) -> CosmoResult<()> {
+    if v1.unit != v2.unit && op.is_comp() || op.is_term() {
+        return Err(CosmoErr::Hir(HirErr::Illegal {
             message: format!(
-                "the combination '{:?} {:?} {:?}' is unrecognizable",
-                uni1, op, uni2
+                "the operation '{} {:?} {}' is physically illegal",
+                from_unit(*v1),
+                op,
+                from_unit(*v2),
             ),
-        })),
+            line,
+        }));
     }
+
+    Ok(())
 }
 
-pub type NumberUnit = (String, Units);
+pub fn operations(line: usize, v1: Units, op: TokenType, v2: Units) -> CosmoResult<Units> {
+    check_op(line, &v1, &op, &v2)?;
 
-pub fn operations(
-    line: usize,
-    n1: NumberUnit,
-    op: TokenType,
-    n2: NumberUnit,
-) -> CosmoResult<Units> {
-    match op {
-        TokenType::Slash => div_units(line, n1, n2),
+    let result = match op {
+        TokenType::Asterisk => v1 * v2,
+        TokenType::Slash => v1 / v2,
+        TokenType::Plus | TokenType::Minus => v1,
 
-        _ => Err(Hir(HirErr::BadToken {
-            at: line,
-            token: op,
-        })),
-    }
+        _ => {
+            return Err(CosmoErr::Hir(HirErr::BadToken {
+                at: line,
+                token: op,
+            }));
+        }
+    };
+
+    Ok(result)
 }

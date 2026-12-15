@@ -1,29 +1,5 @@
-# this is just a comment!
-
-def tim : Time(s) = 10s;
-def len : Length(cm) = 10cm;
-def speed : Speed(cm/s) = len / tim;
-
-print(speed);
-
-def x : Mass = (((| -(((1 + 2) * 5) / 2)| ^ 2 ) / π ) * e);
-def y : Speed = 2^2^2;
-
-print(x);
-print(y);
-
-# this should give a warning, and that's expected!
-print(x > y);
-
-# this should give a warning, and that's expected!
-print(x == y);
-
-
-def p = x * y;
-print(p);
-
-# this should give a warning, and that's expected!
-print(p > x);
-
-def f = 5!;
-print(f);
+def x = 10g;
+def y = 10kg;
+def res = x * y;
+print(res);
+print(2 * 3);

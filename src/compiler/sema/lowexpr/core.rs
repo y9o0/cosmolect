@@ -1,5 +1,6 @@
 use super::*;
 
+#[derive(Debug)]
 pub enum LowExpr {
     Number {
         value: f64,
@@ -30,12 +31,11 @@ pub enum LowExpr {
 
 pub struct Lower {
     pub expr: LowExpr,
-    pub dim: Option<Dimensions>,
-    pub uni: Option<Units>,
+    pub unit: Units,
 }
 
 impl Lower {
-    pub fn from(expr: LowExpr, dim: Option<Dimensions>, uni: Option<Units>) -> Lower {
-        Lower { expr, dim, uni }
+    pub fn from(expr: LowExpr, unit: Units) -> Lower {
+        Lower { expr, unit }
     }
 }

@@ -55,25 +55,7 @@ impl TokenType {
         matches!(self, TokenType::Bang)
     }
 
-    pub fn is_unit(&self) -> bool {
-        matches!(self, TokenType::Cm | TokenType::Sec | TokenType::CMpS)
-    }
-}
-
-impl TokenType {
-    pub fn to_symbol(&self) -> Option<String> {
-        Some(String::from(match self {
-            Self::EqualEqual => "==",
-            Self::GreaterThan => ">",
-            Self::GreaterThanEq => ">=",
-            Self::LessThan => "<",
-            Self::LessThanEq => "<=",
-            Self::Minus => "-",
-            Self::Plus => "+",
-            Self::Caret => "^",
-            Self::Asterisk => "*",
-            Self::Slash => "/",
-            _ => return None,
-        }))
+    pub fn is_term(&self) -> bool {
+        matches!(self, TokenType::Plus | TokenType::Minus)
     }
 }

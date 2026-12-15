@@ -1,9 +1,10 @@
 use std::fmt;
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub enum Values {
     Number(f64),
     Bool(bool),
+    Str(String),
 }
 
 impl fmt::Display for Values {
@@ -11,6 +12,7 @@ impl fmt::Display for Values {
         match self {
             Self::Number(n) => write!(f, "{}", n),
             Self::Bool(b) => write!(f, "{}", b),
+            Self::Str(s) => write!(f, "{}", s),
         }
     }
 }
@@ -25,6 +27,13 @@ impl Values {
     pub fn to_num(&self) -> Option<f64> {
         match self {
             Self::Number(x) => Some(*x),
+            _ => None,
+        }
+    }
+
+    pub fn to_str(&self) -> Option<String> {
+        match self {
+            Self::Str(x) => Some(x.to_string()),
             _ => None,
         }
     }

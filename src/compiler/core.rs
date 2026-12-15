@@ -5,7 +5,6 @@ pub struct Parser {
     pub pointers: Pointers,
     pub chunk: Chunk,
     pub tracker: Tracker,
-    pub warnings: Vec<Warnings>,
 }
 
 pub struct Tracker {
@@ -15,7 +14,7 @@ pub struct Tracker {
 pub struct Var {
     pub gv_table: HashMap<String, usize>,
     pub counter: usize,
-    pub uom: Vec<(Dimensions, Option<Units>)>,
+    pub units: Vec<Units>,
 }
 
 impl Var {
@@ -23,7 +22,7 @@ impl Var {
         Self {
             gv_table: HashMap::new(),
             counter: 0,
-            uom: Vec::new(),
+            units: Vec::new(),
         }
     }
 }
@@ -75,11 +74,6 @@ pub fn compile(source: &str) -> CosmoResult<()> {
 
     parser.emit_byte(OpCodes::Return);
 
-    parser.warnings.iter().for_each(|w| {
-        println!("{}", w);
-        println!()
-    });
-
     let chunk = parser.chunk;
     Vm::new().interpret(chunk)?;
 
@@ -93,7 +87,6 @@ impl Parser {
             pointers: Pointers::new(),
             chunk: Chunk::new(),
             tracker: Tracker::new(),
-            warnings: Vec::new(),
         }
     }
 

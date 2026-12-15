@@ -87,7 +87,7 @@ impl Parser {
         Ok(rhs)
     }
 
-    fn infix_looker(&self, on: TokenType, lhs: HirExpr, rhs: HirExpr) -> CosmoResult<HirExpr> {
+    fn infix_looker(&mut self, on: TokenType, lhs: HirExpr, rhs: HirExpr) -> CosmoResult<HirExpr> {
         Ok(match on {
             TokenType::Plus
             | TokenType::Minus
@@ -96,6 +96,8 @@ impl Parser {
             | TokenType::Caret => binary(lhs, on, rhs),
 
             x if x.is_comp() => binary(lhs, on, rhs),
+
+            TokenType::As => self.as_expr(lhs)?,
 
             n => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {
@@ -108,7 +110,7 @@ impl Parser {
 
     fn infix_binding_power(&self, op: TokenType) -> CosmoResult<(u8, u8)> {
         Ok(match op {
-            x if x.is_comp() => (1, 2),
+            x if x.is_comp() || x == TokenType::As => (1, 2),
             TokenType::Plus | TokenType::Minus => (2, 3),
             TokenType::Asterisk | TokenType::Slash => (4, 5),
             TokenType::Caret => (7, 6), // (x, y) here x is greater than y to make right-associative

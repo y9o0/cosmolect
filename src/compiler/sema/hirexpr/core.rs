@@ -1,12 +1,10 @@
 use super::*;
 
-use crate::warning::Value as Wvalue;
-
 #[derive(Debug)]
 pub enum HirExpr {
     Number {
         value: f64,
-        unit: Option<Units>,
+        units: Units,
     },
 
     Binary {
@@ -30,55 +28,19 @@ pub enum HirExpr {
     },
 
     Ggv(String),
+
+    As {
+        lhs: Box<HirExpr>,
+        rhs: String,
+    },
 }
 
 impl Parser {
     pub fn to_lower_expr(&mut self, hir: HirExpr) -> CosmoResult<Lower> {
         match hir {
             HirExpr::Binary { lhs, op, rhs } => {
-                let mut unit: Option<Units> = None;
-                if let (Some(n1), Some(n2)) =
-                    (Self::get_nu_from_expr(&lhs), Self::get_nu_from_expr(&rhs))
-                {
-                    unit = Some(operations(self.pointers.current.line as usize, n1, op, n2)?);
-                }
-
                 let l_lhs = self.to_lower_expr(*lhs)?;
                 let l_rhs = self.to_lower_expr(*rhs)?;
-
-                if let (Some(v1), Some(v2)) = (
-                    Self::get_index_from_var(&l_lhs.expr),
-                    Self::get_index_from_var(&l_rhs.expr),
-                ) {
-                    if let ((Some(lhs_inf), Some(rhs_inf)), (Some(lhs_name), Some(rhs_name))) = (
-                        (self.tracker.var.uom.get(v1), self.tracker.var.uom.get(v2)),
-                        (
-                            self.tracker.var.gv_table.iter().find(|s| *s.1 == v1),
-                            self.tracker.var.gv_table.iter().find(|s| *s.1 == v2),
-                        ),
-                    ) {
-                        let v1 = Wvalue::from((lhs_name.0.to_string(), lhs_inf.0));
-                        let v2 = Wvalue::from((rhs_name.0.to_string(), rhs_inf.0));
-
-                        if let Some(x) = rules(v1, op, v2) {
-                            self.warnings.push(x);
-                        }
-
-                        if let (Some(x), Some(y)) = (lhs_inf.1, rhs_inf.1) {
-                            unit = Some(operations(
-                                self.pointers.current.line as usize,
-                                (lhs_name.0.to_string(), x),
-                                op,
-                                (rhs_name.0.to_string(), y),
-                            )?);
-                        }
-                    }
-                }
-
-                let mut dim: Option<Dimensions> = None;
-                if let (Some(v1), Some(v2)) = (l_lhs.dim, l_rhs.dim) {
-                    dim = combine(v1, op, v2)
-                }
 
                 let lexpr = LowExpr::Binary {
                     lhs: Box::new(l_lhs.expr),
@@ -86,22 +48,28 @@ impl Parser {
                     rhs: Box::new(l_rhs.expr),
                 };
 
-                Ok(Lower::from(lexpr, dim, unit))
+                let units = operations(
+                    self.pointers.current.line as usize,
+                    l_lhs.unit,
+                    op,
+                    l_rhs.unit,
+                )?;
+
+                Ok(Lower::from(lexpr, units))
             }
 
-            HirExpr::Number { value, unit } => {
-                let mut dim: Option<Dimensions> = None;
-                let mut uni: Option<Units> = None;
+            HirExpr::Number { mut value, units } => {
+                let mut unit = Units::none();
 
-                if let Some(unit) = unit {
-                    dim = Some(unit.to_dim(&self.pointers.current)?);
-                    uni = Some(unit)
+                if units.unit != NONE_UNI {
+                    unit = Units::from(units.unit, units.scale)
                 }
+
+                value = value * units.scale;
 
                 Ok(Lower {
                     expr: LowExpr::Number { value },
-                    dim,
-                    uni,
+                    unit,
                 })
             }
 
@@ -110,7 +78,7 @@ impl Parser {
 
                 let lexpr = LowExpr::Groping(Box::new(le.expr));
 
-                Ok(Lower::from(lexpr, le.dim, le.uni))
+                Ok(Lower::from(lexpr, le.unit))
             }
 
             HirExpr::Unary { op, rhs } => {
@@ -121,7 +89,7 @@ impl Parser {
                     rhs: Box::new(le.expr),
                 };
 
-                Ok(Lower::from(lexpr, le.dim, le.uni))
+                Ok(Lower::from(lexpr, le.unit))
             }
 
             HirExpr::Abs(x) => {
@@ -129,7 +97,7 @@ impl Parser {
 
                 let lexpr = LowExpr::Abs(Box::new(le.expr));
 
-                Ok(Lower::from(lexpr, le.dim, le.uni))
+                Ok(Lower::from(lexpr, le.unit))
             }
 
             HirExpr::Ggv(name) => {
@@ -146,47 +114,64 @@ impl Parser {
                     .get(&name)
                     .expect("Expected an index, but found None!");
 
-                let var = self.tracker.var.uom.get(*index);
+                let uni = self.tracker.var.units.get(*index);
 
-                let mut unit: Option<Units> = None;
-                if let Some(uni) = var.map(|y| y.1) {
-                    unit = uni;
+                let mut units = Units::none();
+                if let Some(uni) = uni.map(|u| *u) {
+                    units = uni
                 }
 
-                Ok(Lower::from(LowExpr::Ggv(*index), var.map(|x| x.0), unit))
+                Ok(Lower::from(LowExpr::Ggv(*index), units))
             }
 
             HirExpr::PostFix { expr, op } => {
                 let le = self.to_lower_expr(*expr)?;
 
+                let lexpr = LowExpr::PostFix {
+                    expr: Box::new(le.expr),
+                    op,
+                };
+
                 Ok(Lower {
-                    expr: LowExpr::PostFix {
-                        expr: Box::new(le.expr),
-                        op,
-                    },
-                    dim: le.dim,
-                    uni: le.uni,
+                    expr: lexpr,
+                    unit: le.unit,
+                })
+            }
+
+            HirExpr::As { lhs, rhs } => {
+                let lhs = self.to_lower_expr(*lhs)?;
+
+                let result = match rhs.trim() {
+                    "kg" => 1000.0,
+                    "g" => 1.0,
+                    _ => {
+                        return Err(CosmoErr::Hir(HirErr::Unrecognized {
+                            line: self.pointers.current.line as usize,
+                            message: format!("the unit '{}' is unrecognized", rhs),
+                        }));
+                    }
+                };
+
+                let lexpr = LowExpr::Binary {
+                    lhs: Box::new(lhs.expr),
+                    op: TokenType::Slash,
+                    rhs: Box::new(LowExpr::Number { value: result }),
+                };
+
+                let (unit, scale) = to_unit(self.pointers.current.line as usize, &rhs)?;
+
+                if lhs.unit.unit != unit {
+                    return Err(CosmoErr::Hir(HirErr::Illegal {
+                        message: format!("can not convert '{}' to '{}'", from_unit(lhs.unit), rhs),
+                        line: self.pointers.current.line as usize,
+                    }));
+                }
+
+                Ok(Lower {
+                    expr: lexpr,
+                    unit: Units::from(unit, scale),
                 })
             }
         }
-    }
-
-    fn get_index_from_var(low_expr: &LowExpr) -> Option<usize> {
-        match low_expr {
-            LowExpr::Ggv(x) => Some(*x),
-            _ => None,
-        }
-    }
-
-    fn get_nu_from_expr(hir: &HirExpr) -> Option<NumberUnit> {
-        let HirExpr::Number { value, unit } = hir else {
-            return None;
-        };
-
-        let Some(unit) = *unit else {
-            return None;
-        };
-
-        Some(NumberUnit::from((value.to_string(), unit)))
     }
 }

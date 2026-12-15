@@ -14,14 +14,16 @@ impl Parser {
         }
         self.advance()?;
 
-        let mut dim: Option<Dimensions> = None;
-        let mut unit: Option<Units> = None;
+        let mut unit: Unit = NONE_UNI;
+        let mut scale: f64 = 0.0;
         if self.pointers.current.token_type == TokenType::Colon {
             self.advance()?;
-            let collected = self.collect_dimension()?;
 
-            dim = Some(collected.0);
-            unit = collected.1
+            let identifier = &self.pointers.current.lexeme;
+
+            (unit, scale) = to_unit(self.pointers.current.line as usize, identifier)?;
+
+            self.advance()?;
         }
 
         if self.pointers.current.token_type != TokenType::Equal {
@@ -36,44 +38,7 @@ impl Parser {
         Ok(HirStmt::Def {
             name: name,
             expr,
-            dimension: dim,
-            unit,
+            units: Units::from(unit, scale),
         })
-    }
-
-    fn collect_dimension(&mut self) -> CosmoResult<(Dimensions, Option<Units>)> {
-        let dim = match self.pointers.current.token_type {
-            TokenType::Speed => Dimensions::Speed,
-            TokenType::Mass => Dimensions::Mass,
-            TokenType::Momentum => Dimensions::Momentum,
-            TokenType::Length => Dimensions::Length,
-            TokenType::Time => Dimensions::Time,
-
-            _ => {
-                return Err(Parse(ParseErr::BadToken {
-                    at: self.pointers.current.line as usize,
-                    token: self.pointers.current.token_type,
-                }));
-            }
-        };
-
-        self.advance()?;
-
-        let mut uni: Option<Units> = None;
-        if self.pointers.current.token_type == TokenType::LeftParenthesis {
-            self.advance()?;
-
-            let unit_token = self.parse_unit()?;
-
-            self.pointers.current.token_type = unit_token;
-
-            uni = Some(self.pointers.current.to_unit()?);
-
-            self.expect(TokenType::RightParenthesis)?;
-
-            self.advance()?;
-        }
-
-        Ok((dim, uni))
     }
 }

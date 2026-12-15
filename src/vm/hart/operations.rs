@@ -79,4 +79,21 @@ impl Vm {
 
         Ok(())
     }
+
+    pub fn convert(&mut self, v: f64, target: &str) -> CosmoResult<()> {
+        let result = match target {
+            "kg" => v / 1000.0,
+            "g" => v / 1.0,
+
+            _ => {
+                return Err(CosmoErr::Vm(VmErr::Unrecognized {
+                    message: format!("{}", target),
+                }));
+            }
+        };
+
+        self.stack.push(Values::Number(result));
+
+        Ok(())
+    }
 }

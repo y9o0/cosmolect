@@ -13,17 +13,17 @@ impl Parser {
             }));
         };
 
-        let mut unit: Option<Units> = None;
-        if self.peek()?.token_type.is_unit() {
+        let mut units = Units::none();
+        if self.peek()?.token_type == TokenType::Identifier {
             self.advance()?;
-            let unit_token = self.parse_unit()?;
 
-            self.pointers.current.token_type = unit_token;
+            let identifier = &self.pointers.current.lexeme;
 
-            unit = Some(self.pointers.current.to_unit()?);
+            let (unit, scale) = to_unit(self.pointers.current.line as usize, identifier)?;
+            units = Units::from(unit, scale);
         }
 
-        Ok(HirExpr::Number { value: num, unit })
+        Ok(HirExpr::Number { value: num, units })
     }
 
     pub fn groping(&mut self, expr: HirExpr) -> CosmoResult<HirExpr> {
@@ -47,11 +47,13 @@ impl Parser {
         Ok(match tok {
             TokenType::Pi => HirExpr::Number {
                 value: PI,
-                unit: None,
+
+                units: Units::none(),
             },
             TokenType::Euler => HirExpr::Number {
                 value: E,
-                unit: None,
+
+                units: Units::none(),
             },
 
             _ => {
@@ -63,30 +65,12 @@ impl Parser {
         })
     }
 
-    pub fn parse_unit(&mut self) -> CosmoResult<TokenType> {
-        let cur_unit = self.pointers.current.token_type;
+    pub fn as_expr(&mut self, lhs: HirExpr) -> CosmoResult<HirExpr> {
+        let target = self.pointers.current.lexeme.to_string();
 
-        let mut unit: Option<TokenType> = None;
-        if self.peek()?.token_type == TokenType::Slash {
-            self.advance()?;
-            let op = self.pointers.current.token_type;
-
-            if self.peek()?.token_type.is_unit() {
-                self.advance()?;
-
-                let sec_unit = self.pointers.current.token_type;
-
-                unit = Some(combine_units(
-                    self.pointers.current.line as usize,
-                    cur_unit,
-                    op,
-                    sec_unit,
-                )?);
-            }
-        } else {
-            unit = Some(cur_unit)
-        }
-
-        Ok(unit.expect("Expected a unit found, but found none!"))
+        Ok(HirExpr::As {
+            lhs: Box::new(lhs),
+            rhs: target,
+        })
     }
 }

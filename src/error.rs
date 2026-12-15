@@ -70,10 +70,10 @@ pub enum HirErr {
     NotFound { message: String },
     #[error("the value '{}' already exist!", name)]
     AlreadyExists { name: String },
-    #[error("{}", message)]
-    Expected { message: String },
     #[error("BadToken : found at -> '{}' and was -> '{:?}'", at, token)]
     BadToken { at: usize, token: TokenType },
     #[error("Unrecognized : {} at line '{}'", message, line)]
     Unrecognized { message: String, line: usize },
+    #[error("Illegal : {} at {}", message, line)]
+    Illegal { message: String, line: usize },
 }
