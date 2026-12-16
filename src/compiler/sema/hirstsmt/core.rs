@@ -5,7 +5,7 @@ use super::*;
 pub enum HirStmt {
     Print(HirExpr),
 
-    Def {
+    Let {
         name: String,
         expr: HirExpr,
         units: Units,
@@ -17,7 +17,7 @@ impl Parser {
         match hir {
             HirStmt::Print(x) => Ok(LowStmt::Print(self.to_lower_expr(x)?.expr)),
 
-            HirStmt::Def { name, expr, units } => {
+            HirStmt::Let { name, expr, units } => {
                 let low_expr = self.to_lower_expr(expr)?;
 
                 if self.tracker.var.gv_table.contains_key(&name) {
@@ -33,7 +33,7 @@ impl Parser {
                 if units.unit != NONE_UNI {
                     unit = units;
 
-                    if units.unit != low_expr.unit.unit {
+                    if units.unit != low_expr.unit.unit || units.scale != low_expr.unit.scale {
                         return Err(Parse(ParseErr::Unexpected {
                             at: self.pointers.current.line as usize,
                             message: format!(
@@ -54,7 +54,7 @@ impl Parser {
 
                 self.tracker.var.counter += 1;
 
-                Ok(LowStmt::Def(low_expr.expr))
+                Ok(LowStmt::Let(low_expr.expr))
             }
         }
     }

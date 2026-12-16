@@ -8,8 +8,9 @@ impl StmtGen for Parser {
                 self.emit_byte(OpCodes::Print);
             }
 
-            LowStmt::Def(expr) => {
+            LowStmt::Let(expr) => {
                 self.generate_expr(expr)?;
+
                 self.emit_byte(OpCodes::DefGlobal);
             }
         }

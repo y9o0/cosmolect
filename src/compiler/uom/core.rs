@@ -55,6 +55,20 @@ impl std::ops::Div for Units {
     }
 }
 
+impl std::ops::BitXor for Units {
+    type Output = Units;
+
+    fn bitxor(self, rhs: Self) -> Self::Output {
+        let unit = (
+            self.unit.0 * rhs.unit.0,
+            self.unit.1 * rhs.unit.1,
+            self.unit.2 * rhs.unit.2,
+        );
+
+        Units::from(unit, self.scale.powf(rhs.scale))
+    }
+}
+
 pub fn to_unit(line: usize, identifier: &str) -> CosmoResult<(Unit, f64)> {
     let result = match identifier {
         "g" | "gram" => (MASS_UNI, 1.0),
@@ -79,7 +93,44 @@ pub fn from_unit(unit: Units) -> String {
         _ => &format!("{:?} {}", unit.unit, unit.scale),
     };
 
+    if let Some(result) = to_pow_of(unit) {
+        return result;
+    }
+
     result.to_string()
+}
+
+fn to_pow_of(unit: Units) -> Option<String> {
+    let mut new_unit;
+    new_unit = unit;
+
+    let result = match unit.unit {
+        (x, _, _) if x > 1 => {
+            let nx = x.min(1);
+
+            new_unit.unit.0 = nx;
+            new_unit.scale = unit.scale.powf(1.0 / x as f64);
+
+            format!("{}^{}", from_unit(new_unit), x)
+        }
+        (_, y, _) if y > 1 => {
+            let ny = y.min(1);
+
+            new_unit.unit.1 = ny;
+
+            format!("{}^{}", from_unit(new_unit), y)
+        }
+        (_, _, z) if z > 1 => {
+            let nz = z.min(1);
+
+            new_unit.unit.2 = nz;
+
+            format!("{}^{}", from_unit(new_unit), z)
+        }
+        _ => return None,
+    };
+
+    Some(result)
 }
 
 fn check_op(line: usize, v1: &Units, op: &TokenType, v2: &Units) -> CosmoResult<()> {
@@ -105,6 +156,7 @@ pub fn operations(line: usize, v1: Units, op: TokenType, v2: Units) -> CosmoResu
         TokenType::Asterisk => v1 * v2,
         TokenType::Slash => v1 / v2,
         TokenType::Plus | TokenType::Minus => v1,
+        TokenType::Caret => v1 ^ v2,
 
         _ => {
             return Err(CosmoErr::Hir(HirErr::BadToken {
@@ -115,4 +167,86 @@ pub fn operations(line: usize, v1: Units, op: TokenType, v2: Units) -> CosmoResu
     };
 
     Ok(result)
+}
+
+impl Parser {
+    pub fn parse_unit_op(&mut self, unit: Unit, scale: f64) -> CosmoResult<(Unit, f64)> {
+        let op = self.pointers.current.token_type;
+
+        let mut othop: Option<TokenType> = None;
+        if self.peek()?.token_type.is_unary() {
+            self.advance()?;
+            othop = Some(self.pointers.current.token_type);
+        }
+
+        self.advance()?;
+
+        let HirExpr::Number { mut value, units } = self.numbers()? else {
+            return Err(Parse(ParseErr::Expected {
+                exp: TokenType::Numbers,
+                found: self.pointers.current.token_type,
+            }));
+        };
+
+        if let Some(othop) = othop {
+            match othop {
+                TokenType::Minus => {
+                    value = -value;
+                }
+                _ => {
+                    return Err(Parse(ParseErr::BadToken {
+                        at: self.pointers.current.line as usize,
+                        token: op,
+                    }));
+                }
+            }
+        }
+
+        let mut unitt;
+        unitt = Self::value_unit(
+            self.pointers.current.line as usize,
+            value,
+            Units::from(unit, scale),
+            &op,
+        )?;
+
+        if units.unit != NONE_UNI {
+            let units1 = Units::from(unit, scale);
+
+            unitt = operations(self.pointers.current.line as usize, units1, op, units)?;
+        }
+
+        Ok((unitt.unit, unitt.scale))
+    }
+
+    fn value_unit(line: usize, value: f64, mut units: Units, op: &TokenType) -> CosmoResult<Units> {
+        let mut array: [i8; 3] = [units.unit.0, units.unit.1, units.unit.2];
+
+        for i in 0..array.len() {
+            let iv = array[i as usize];
+
+            match op {
+                TokenType::Caret => {
+                    array[i as usize] = iv * value as i8;
+                }
+
+                _ => {
+                    return Err(Parse(ParseErr::BadToken {
+                        at: line,
+                        token: *op,
+                    }));
+                }
+            }
+        }
+
+        units.unit.0 = array[0];
+        units.unit.1 = array[1];
+        units.unit.2 = array[2];
+
+        units.scale = units.scale.powf(value);
+
+        let units = Units::from(units.unit, units.scale);
+
+        Ok(units)
+    }
 }

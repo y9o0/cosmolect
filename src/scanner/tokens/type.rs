@@ -22,7 +22,7 @@ pub enum TokenType {
     Identifier,
 
     Print, // Print
-    Def,   // def
+    Let,   // let
 
     Pi,    // π | pi
     Euler, // e

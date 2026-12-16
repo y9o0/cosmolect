@@ -23,8 +23,6 @@ pub enum OpCodes {
     GetGlobal,
 
     Print,
-
-    As,
 }
 
 pub trait OpCode {
@@ -53,7 +51,6 @@ impl OpCode for u8 {
             16 => OpCodes::EqualEqual,
             17 => OpCodes::NotEqual,
             18 => OpCodes::Factorial,
-            19 => OpCodes::As,
             _ => {
                 return Err(CosmoErr::Vm(VmErr::Unrecognized {
                     message: format!(""),
@@ -85,7 +82,6 @@ impl OpCodes {
             OpCodes::EqualEqual => 16,
             OpCodes::NotEqual => 17,
             OpCodes::Factorial => 18,
-            OpCodes::As => 19,
         }
     }
 }

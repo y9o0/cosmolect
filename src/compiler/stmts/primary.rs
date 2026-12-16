@@ -12,30 +12,29 @@ impl Parser {
                 token: self.pointers.current.token_type,
             }));
         }
-        self.advance()?;
 
         let mut unit: Unit = NONE_UNI;
-        let mut scale: f64 = 0.0;
-        if self.pointers.current.token_type == TokenType::Colon {
+        let mut scale: f64 = 1.0;
+        if self.peek()?.token_type == TokenType::Colon {
+            self.advance()?;
             self.advance()?;
 
             let identifier = &self.pointers.current.lexeme;
 
             (unit, scale) = to_unit(self.pointers.current.line as usize, identifier)?;
 
-            self.advance()?;
+            if self.peek()?.token_type.is_unit_op() {
+                self.advance()?;
+
+                (unit, scale) = self.parse_unit_op(unit, scale)?;
+            }
         }
 
-        if self.pointers.current.token_type != TokenType::Equal {
-            return Err(Parse(ParseErr::Expected {
-                exp: TokenType::Equal,
-                found: self.pointers.current.token_type,
-            }));
-        }
+        self.expect(TokenType::Equal)?;
 
         let expr = self.parse(0)?;
 
-        Ok(HirStmt::Def {
+        Ok(HirStmt::Let {
             name: name,
             expr,
             units: Units::from(unit, scale),

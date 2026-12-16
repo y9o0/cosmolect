@@ -6,7 +6,7 @@ impl Parser {
 
         let stmt = match self.pointers.current.token_type {
             TokenType::Print => self.print_stmt()?,
-            TokenType::Def => self.define_gv()?,
+            TokenType::Let => self.define_gv()?,
 
             n => {
                 return Err(Parse(ParseErr::BadToken {

@@ -21,6 +21,13 @@ impl Parser {
 
             let (unit, scale) = to_unit(self.pointers.current.line as usize, identifier)?;
             units = Units::from(unit, scale);
+
+            if self.peek()?.token_type.is_unit_op() {
+                self.advance()?;
+
+                let (unit, scale) = self.parse_unit_op(unit, scale)?;
+                units = Units::from(unit, scale);
+            }
         }
 
         Ok(HirExpr::Number { value: num, units })

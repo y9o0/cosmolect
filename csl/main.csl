@@ -1,5 +1,5 @@
-def x = 10g;
-def y = 10kg;
-def res = x * y;
+let x : kg^2 = 10 g^2;
+let y = 10kg;
+let res = x * y;
 print(res);
 print(2 * 3);

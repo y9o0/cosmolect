@@ -93,15 +93,6 @@ impl Vm {
 
                     self.stack.push(x.clone());
                 }
-
-                OpCodes::As => {
-                    let target = self.pop_checked()?;
-                    let v = self.pop_checked()?;
-
-                    if let (Some(v), Some(target)) = (v.to_num(), target.to_str()) {
-                        self.convert(v, &target)?;
-                    }
-                }
             }
         }
     }

@@ -58,4 +58,12 @@ impl TokenType {
     pub fn is_term(&self) -> bool {
         matches!(self, TokenType::Plus | TokenType::Minus)
     }
+
+    pub fn is_unit_op(&self) -> bool {
+        matches!(self, TokenType::Caret)
+    }
+
+    pub fn is_unary(&self) -> bool {
+        matches!(self, TokenType::Minus)
+    }
 }
