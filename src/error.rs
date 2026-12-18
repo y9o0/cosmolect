@@ -76,4 +76,8 @@ pub enum HirErr {
     Unrecognized { message: String, line: usize },
     #[error("Illegal : {} at {}", message, line)]
     Illegal { message: String, line: usize },
+    #[error("Unexpected : {}", message)]
+    Unexpected { message: String },
+    #[error("Expected '{}' but found '{}' instead!", exp, found)]
+    Expected { exp: String, found: String },
 }

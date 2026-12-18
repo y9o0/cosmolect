@@ -1,5 +1,16 @@
-let x : kg^2 = 10 g^2;
-let y = 10kg;
-let res = x * y;
-print(res);
-print(2 * 3);
+let x : g^2 = 10 g^2;
+let y : g^4 = x^2;
+let z = x^-1;
+
+print(x);
+print(y);
+print(z);
+
+
+let time : s = 10s;
+let length : cm = 10cm;
+let speed = time / length;
+
+print(time);
+print(length);
+print(speed);

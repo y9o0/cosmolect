@@ -73,11 +73,23 @@ impl Parser {
     }
 
     pub fn as_expr(&mut self, lhs: HirExpr) -> CosmoResult<HirExpr> {
+        self.advance()?;
+
         let target = self.pointers.current.lexeme.to_string();
+
+        let (mut unit, mut scale) = to_unit(self.pointers.current.line as usize, &target)?;
+
+        if self.peek()?.token_type.is_unit_op() {
+            self.advance()?;
+
+            (unit, scale) = self.parse_unit_op(unit, scale)?;
+        }
+
+        let units = Units::from(unit, scale);
 
         Ok(HirExpr::As {
             lhs: Box::new(lhs),
-            rhs: target,
+            units: units,
         })
     }
 }

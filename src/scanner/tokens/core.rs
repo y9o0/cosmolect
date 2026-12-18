@@ -52,7 +52,7 @@ impl TokenType {
     }
 
     pub fn is_postfix(&self) -> bool {
-        matches!(self, TokenType::Bang)
+        matches!(self, TokenType::Bang | TokenType::As)
     }
 
     pub fn is_term(&self) -> bool {

@@ -1,6 +1,6 @@
 use super::*;
 
-#[derive(Debug)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum HirExpr {
     Number {
         value: f64,
@@ -31,8 +31,17 @@ pub enum HirExpr {
 
     As {
         lhs: Box<HirExpr>,
-        rhs: String,
+        units: Units,
     },
+}
+
+impl HirExpr {
+    pub fn is_ggv(&self) -> bool {
+        match self {
+            HirExpr::Ggv(_) => true,
+            _ => false,
+        }
+    }
 }
 
 impl Parser {
@@ -40,20 +49,23 @@ impl Parser {
         match hir {
             HirExpr::Binary { lhs, op, rhs } => {
                 let l_lhs = self.to_lower_expr(*lhs)?;
-                let l_rhs = self.to_lower_expr(*rhs)?;
+                let l_rhs = self.to_lower_expr(*rhs.clone())?;
+
+                let mut units = Units::none();
+                if l_lhs.unit.unit != NONE_UNI || l_rhs.unit.unit != NONE_UNI {
+                    units = self.operations(
+                        self.pointers.current.line as usize,
+                        l_lhs.unit,
+                        op,
+                        (l_rhs.unit, Some(&rhs)),
+                    )?;
+                }
 
                 let lexpr = LowExpr::Binary {
                     lhs: Box::new(l_lhs.expr),
                     op,
                     rhs: Box::new(l_rhs.expr),
                 };
-
-                let units = operations(
-                    self.pointers.current.line as usize,
-                    l_lhs.unit,
-                    op,
-                    l_rhs.unit,
-                )?;
 
                 Ok(Lower::from(lexpr, units))
             }
@@ -138,38 +150,29 @@ impl Parser {
                 })
             }
 
-            HirExpr::As { lhs, rhs } => {
+            HirExpr::As { lhs, units } => {
                 let lhs = self.to_lower_expr(*lhs)?;
-
-                let result = match rhs.trim() {
-                    "kg" => 1000.0,
-                    "g" => 1.0,
-                    _ => {
-                        return Err(CosmoErr::Hir(HirErr::Unrecognized {
-                            line: self.pointers.current.line as usize,
-                            message: format!("the unit '{}' is unrecognized", rhs),
-                        }));
-                    }
-                };
 
                 let lexpr = LowExpr::Binary {
                     lhs: Box::new(lhs.expr),
                     op: TokenType::Slash,
-                    rhs: Box::new(LowExpr::Number { value: result }),
+                    rhs: Box::new(LowExpr::Number { value: units.scale }),
                 };
 
-                let (unit, scale) = to_unit(self.pointers.current.line as usize, &rhs)?;
-
-                if lhs.unit.unit != unit {
+                if lhs.unit.unit != units.unit {
                     return Err(CosmoErr::Hir(HirErr::Illegal {
-                        message: format!("can not convert '{}' to '{}'", from_unit(lhs.unit), rhs),
+                        message: format!(
+                            "can not convert '{}' to '{}'",
+                            from_unit(lhs.unit),
+                            from_unit(units),
+                        ),
                         line: self.pointers.current.line as usize,
                     }));
                 }
 
                 Ok(Lower {
                     expr: lexpr,
-                    unit: Units::from(unit, scale),
+                    unit: units,
                 })
             }
         }

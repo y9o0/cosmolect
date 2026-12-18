@@ -97,8 +97,6 @@ impl Parser {
 
             x if x.is_comp() => binary(lhs, on, rhs),
 
-            TokenType::As => self.as_expr(lhs)?,
-
             n => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {
                     at: self.pointers.line,
@@ -110,7 +108,7 @@ impl Parser {
 
     fn infix_binding_power(&self, op: TokenType) -> CosmoResult<(u8, u8)> {
         Ok(match op {
-            x if x.is_comp() || x == TokenType::As => (1, 2),
+            x if x.is_comp() => (1, 2),
             TokenType::Plus | TokenType::Minus => (2, 3),
             TokenType::Asterisk | TokenType::Slash => (4, 5),
             TokenType::Caret => (7, 6), // (x, y) here x is greater than y to make right-associative
@@ -137,9 +135,10 @@ impl Parser {
         })
     }
 
-    fn postfix_looker(&self, on: TokenType, lhs: HirExpr) -> CosmoResult<HirExpr> {
+    fn postfix_looker(&mut self, on: TokenType, lhs: HirExpr) -> CosmoResult<HirExpr> {
         Ok(match on {
             TokenType::Bang => postfix(lhs, on),
+            TokenType::As => self.as_expr(lhs)?,
 
             _ => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {
@@ -153,6 +152,7 @@ impl Parser {
     fn postfix_binding_power(&self, op: TokenType) -> CosmoResult<(u8, ())> {
         Ok(match op {
             TokenType::Bang => (8, ()),
+            TokenType::As => (0, ()),
 
             _ => {
                 return Err(Parse(ParseErr::BadToken {
