@@ -233,17 +233,33 @@ impl Parser {
 
         self.advance()?;
 
-        let HirExpr::Number { mut value, units } = self.numbers()? else {
-            return Err(Parse(ParseErr::Expected {
-                exp: TokenType::Numbers,
-                found: self.pointers.current.token_type,
-            }));
-        };
+        let mut values: Option<f64> = None;
+        let units;
+        if self.pointers.current.token_type == TokenType::Identifier {
+            let (unit, scale) = to_unit(
+                self.pointers.current.line as usize,
+                &self.pointers.current.lexeme,
+            )?;
+
+            units = Units::from(unit, scale);
+        } else {
+            let HirExpr::Number { value, units: unit } = self.numbers()? else {
+                return Err(Parse(ParseErr::Expected {
+                    exp: TokenType::Numbers,
+                    found: self.pointers.current.token_type,
+                }));
+            };
+
+            units = unit;
+            values = Some(value);
+        }
 
         if let Some(othop) = othop {
             match othop {
                 TokenType::Minus => {
-                    value = -value;
+                    if let Some(v) = values {
+                        values = Some(-v)
+                    }
                 }
                 _ => {
                     return Err(Parse(ParseErr::BadToken {
@@ -254,15 +270,15 @@ impl Parser {
             }
         }
 
-        let mut unitt;
-        unitt = Self::value_unit(
-            self.pointers.current.line as usize,
-            value,
-            Units::from(unit, scale),
-            &op,
-        )?;
-
-        if units.unit != NONE_UNI {
+        let unitt;
+        if let Some(v) = values {
+            unitt = Self::value_unit(
+                self.pointers.current.line as usize,
+                v,
+                Units::from(unit, scale),
+                &op,
+            )?;
+        } else {
             let units1 = Units::from(unit, scale);
 
             unitt = self.operations(

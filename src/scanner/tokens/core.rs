@@ -60,7 +60,7 @@ impl TokenType {
     }
 
     pub fn is_unit_op(&self) -> bool {
-        matches!(self, TokenType::Caret)
+        matches!(self, TokenType::Caret | TokenType::Slash)
     }
 
     pub fn is_unary(&self) -> bool {

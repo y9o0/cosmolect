@@ -24,7 +24,10 @@ impl Scanner {
 
     pub(in crate::scanner) fn keyword(&mut self) -> CosmoResult<()> {
         // while we are at an aplhabetic we keep consuming till the end of the stream
-        while self.peek(0)?.is_alphabetic() {
+        while self.peek(0)?.is_alphabetic()
+            || matches!(self.peek(0)?, '_')
+            || self.peek(0)?.is_numeric()
+        {
             self.advance()?;
         }
 

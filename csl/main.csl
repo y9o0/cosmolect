@@ -9,8 +9,17 @@ print(z);
 
 let time : s = 10s;
 let length : cm = 10cm;
-let speed = time / length;
+let speed : cm/s = length / time;
 
 print(time);
 print(length);
 print(speed);
+
+let vv = 10;
+let ww = 11;
+
+let wv = vv^ww;
+print(wv);
+
+let v = 10;
+let x_v1 = v * x;
