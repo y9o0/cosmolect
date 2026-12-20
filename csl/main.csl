@@ -2,7 +2,7 @@ let x : [s] = 10[s];
 let y : [cm] = 10[cm];
 let speed : [cm/s] = y / x;
 
-let l2 : [cm^2] = y^2;
+let l2 : [cm^2] = y^2 * 9 / 2;
 
 print(l2);
 print(speed);
