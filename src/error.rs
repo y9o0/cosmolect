@@ -64,6 +64,7 @@ pub enum VmErr {
     Unexpected { message: String },
 }
 
+#[allow(warnings)]
 #[derive(Debug, thiserror::Error)]
 pub enum HirErr {
     #[error("NotFound : {}", message)]

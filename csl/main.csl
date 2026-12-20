@@ -1,25 +1,8 @@
-let x : g^2 = 10 g^2;
-let y : g^4 = x^2;
-let z = x^-1;
+let x : [s] = 10[s];
+let y : [cm] = 10[cm];
+let speed : [cm/s] = y / x;
 
-print(x);
-print(y);
-print(z);
+let l2 : [cm^2] = y^2;
 
-
-let time : s = 10s;
-let length : cm = 10cm;
-let speed : cm/s = length / time;
-
-print(time);
-print(length);
+print(l2);
 print(speed);
-
-let vv = 10;
-let ww = 11;
-
-let wv = vv^ww;
-print(wv);
-
-let v = 10;
-let x_v1 = v * x;

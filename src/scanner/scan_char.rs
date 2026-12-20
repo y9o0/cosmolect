@@ -27,6 +27,8 @@ impl Scanner {
                     self.add_token(TokenType::Equal)
                 }
             }
+            '[' => self.add_token(TokenType::LeftBracket),
+            ']' => self.add_token(TokenType::RightBracket),
             ':' => self.add_token(TokenType::Colon),
             '^' => self.add_token(TokenType::Caret),
             '>' => {

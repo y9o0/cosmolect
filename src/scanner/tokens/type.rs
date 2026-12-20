@@ -17,6 +17,8 @@ pub enum TokenType {
     EqualEqual,       // ==
     NotEqual,         // !=
     Colon,            // :
+    LeftBracket,      // [
+    RightBracket,     // ]
 
     Numbers,
     Identifier,

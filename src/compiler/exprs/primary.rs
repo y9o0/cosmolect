@@ -4,7 +4,7 @@ use super::*;
 
 impl Parser {
     pub fn numbers(&mut self) -> CosmoResult<HirExpr> {
-        let num = &self.pointers.current.lexeme;
+        let num = self.pointers.current.lexeme.trim();
 
         let Ok(num) = num.parse::<f64>() else {
             return Err(CosmoErr::Parse(ParseErr::Unexpected {
@@ -14,20 +14,12 @@ impl Parser {
         };
 
         let mut units = Units::none();
-        if self.peek()?.token_type == TokenType::Identifier {
+        if self.peek()?.token_type == TokenType::LeftBracket {
             self.advance()?;
 
-            let identifier = &self.pointers.current.lexeme;
+            units = self.parse_units(0)?;
 
-            let (unit, scale) = to_unit(self.pointers.current.line as usize, identifier)?;
-            units = Units::from(unit, scale);
-
-            if self.peek()?.token_type.is_unit_op() {
-                self.advance()?;
-
-                let (unit, scale) = self.parse_unit_op(unit, scale)?;
-                units = Units::from(unit, scale);
-            }
+            self.expect(TokenType::RightBracket)?;
         }
 
         Ok(HirExpr::Number { value: num, units })
@@ -75,17 +67,16 @@ impl Parser {
     pub fn as_expr(&mut self, lhs: HirExpr) -> CosmoResult<HirExpr> {
         self.advance()?;
 
-        let target = self.pointers.current.lexeme.to_string();
-
-        let (mut unit, mut scale) = to_unit(self.pointers.current.line as usize, &target)?;
-
-        if self.peek()?.token_type.is_unit_op() {
-            self.advance()?;
-
-            (unit, scale) = self.parse_unit_op(unit, scale)?;
+        if self.peek()?.token_type != TokenType::LeftBracket {
+            return Err(Parse(ParseErr::Expected {
+                exp: TokenType::LeftBracket,
+                found: self.peek()?.token_type,
+            }));
         }
 
-        let units = Units::from(unit, scale);
+        let units = self.parse_units(0)?;
+
+        self.expect(TokenType::RightBracket)?;
 
         Ok(HirExpr::As {
             lhs: Box::new(lhs),

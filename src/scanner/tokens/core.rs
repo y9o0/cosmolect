@@ -54,16 +54,4 @@ impl TokenType {
     pub fn is_postfix(&self) -> bool {
         matches!(self, TokenType::Bang | TokenType::As)
     }
-
-    pub fn is_term(&self) -> bool {
-        matches!(self, TokenType::Plus | TokenType::Minus)
-    }
-
-    pub fn is_unit_op(&self) -> bool {
-        matches!(self, TokenType::Caret | TokenType::Slash)
-    }
-
-    pub fn is_unary(&self) -> bool {
-        matches!(self, TokenType::Minus)
-    }
 }

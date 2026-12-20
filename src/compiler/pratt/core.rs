@@ -106,7 +106,7 @@ impl Parser {
         })
     }
 
-    fn infix_binding_power(&self, op: TokenType) -> CosmoResult<(u8, u8)> {
+    pub fn infix_binding_power(&self, op: TokenType) -> CosmoResult<(u8, u8)> {
         Ok(match op {
             x if x.is_comp() => (1, 2),
             TokenType::Plus | TokenType::Minus => (2, 3),
@@ -122,7 +122,7 @@ impl Parser {
         })
     }
 
-    fn prefix_binding_power(&self, op: TokenType) -> CosmoResult<((), u8)> {
+    pub fn prefix_binding_power(&self, op: TokenType) -> CosmoResult<((), u8)> {
         Ok(match op {
             TokenType::LeftParenthesis | TokenType::Pipe => ((), 0),
             TokenType::Minus => ((), 5),

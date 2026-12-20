@@ -35,15 +35,6 @@ pub enum HirExpr {
     },
 }
 
-impl HirExpr {
-    pub fn is_ggv(&self) -> bool {
-        match self {
-            HirExpr::Ggv(_) => true,
-            _ => false,
-        }
-    }
-}
-
 impl Parser {
     pub fn to_lower_expr(&mut self, hir: HirExpr) -> CosmoResult<Lower> {
         match hir {
@@ -53,12 +44,8 @@ impl Parser {
 
                 let mut units = Units::none();
                 if l_lhs.unit.unit != NONE_UNI || l_rhs.unit.unit != NONE_UNI {
-                    units = self.operations(
-                        self.pointers.current.line as usize,
-                        l_lhs.unit,
-                        op,
-                        (l_rhs.unit, Some(&rhs)),
-                    )?;
+                    let ((unit, scale), value) = self.operate_infix(l_lhs.unit, &op, l_rhs.unit)?;
+                    units = Units::from(unit, scale, value)
                 }
 
                 let lexpr = LowExpr::Binary {
@@ -74,8 +61,10 @@ impl Parser {
                 let mut unit = Units::none();
 
                 if units.unit != NONE_UNI {
-                    unit = Units::from(units.unit, units.scale)
+                    unit = Units::from(units.unit, units.scale, Some(value));
                 }
+
+                unit.value = Some(value);
 
                 value = value * units.scale;
 
