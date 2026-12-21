@@ -44,8 +44,7 @@ impl Parser {
 
                 let mut units = Units::none();
                 if l_lhs.unit.unit != NONE_UNI || l_rhs.unit.unit != NONE_UNI {
-                    let ((unit, scale), value) = self.operate_infix(l_lhs.unit, &op, l_rhs.unit)?;
-                    units = Units::from(unit, scale, value)
+                    units = self.operate_infix(l_lhs.unit, &op, l_rhs.unit)?;
                 }
 
                 let lexpr = LowExpr::Binary {
@@ -83,12 +82,23 @@ impl Parser {
             }
 
             HirExpr::Unary { op, rhs } => {
-                let le = self.to_lower_expr(*rhs)?;
+                let mut le = self.to_lower_expr(*rhs)?;
 
                 let lexpr = LowExpr::Unary {
                     op,
                     rhs: Box::new(le.expr),
                 };
+
+                match op {
+                    TokenType::Minus => le.unit = -le.unit,
+
+                    _ => {
+                        return Err(CosmoErr::Hir(HirErr::BadToken {
+                            at: self.pointers.current.line as usize,
+                            token: op,
+                        }));
+                    }
+                }
 
                 Ok(Lower::from(lexpr, le.unit))
             }

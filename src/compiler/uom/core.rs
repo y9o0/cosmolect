@@ -71,6 +71,22 @@ impl std::ops::Div for Units {
     }
 }
 
+impl std::ops::Neg for Units {
+    type Output = Units;
+
+    fn neg(mut self) -> Self::Output {
+        let scale = -self.scale;
+
+        let unit = (-self.unit.0, -self.unit.1, -self.unit.2);
+
+        if let Some(v) = self.value {
+            self.value = Some(-v)
+        }
+
+        Units::from(unit, scale, self.value)
+    }
+}
+
 pub fn to_unit(line: usize, identifier: &str) -> CosmoResult<(Unit, f64)> {
     let result = match identifier {
         // base unit for mass
@@ -110,6 +126,8 @@ pub fn from_unit(unit: Units) -> String {
         (LENGTH_UNI, 1.0) => "meters",
         (LENGTH_UNI, 0.01) => "centimeters",
         (LENGTH_UNI, 1000.0) => "Kilometers",
+
+        (NONE_UNI, 1.0) => "number",
 
         _ => &format!("{:?} {}", unit.unit, unit.scale),
     };
@@ -155,12 +173,7 @@ fn to_pow_of(unit: Units) -> Option<String> {
 }
 
 impl Parser {
-    pub fn value_unit(
-        &self,
-        value: f64,
-        mut units: Units,
-        op: &TokenType,
-    ) -> CosmoResult<((Unit, f64), Option<f64>)> {
+    pub fn value_unit(&self, value: f64, mut units: Units, op: &TokenType) -> CosmoResult<Units> {
         let mut array: [i8; 3] = [units.unit.0, units.unit.1, units.unit.2];
 
         for i in 0..array.len() {
@@ -186,6 +199,58 @@ impl Parser {
 
         units.scale = units.scale.powf(value);
 
-        Ok(((units.unit, units.scale), units.value))
+        Ok(units)
+    }
+
+    pub fn unit_number(&mut self) -> CosmoResult<Units> {
+        let v = self
+            .pointers
+            .current
+            .lexeme
+            .trim()
+            .parse::<f64>()
+            .ok()
+            .ok_or_else(|| {
+                CosmoErr::Parse(ParseErr::Unexpected {
+                    at: self.pointers.line,
+                    message: format!(
+                        "Couldn't parse the lexeme into a number -> '{}' ",
+                        self.pointers.current.lexeme
+                    ),
+                })
+            })?;
+
+        let units = Units::from(NONE_UNI, 1.0, Some(v));
+        Ok(units)
+    }
+
+    pub fn normal_ops(
+        &self,
+        n1: Option<f64>,
+        op: &TokenType,
+        n2: Option<f64>,
+    ) -> CosmoResult<Option<f64>> {
+        let mut results = None;
+
+        if let (Some(n1), Some(n2)) = (n1, n2) {
+            let result = match op {
+                TokenType::Plus => n1 + n2,
+                TokenType::Minus => n1 - n2,
+                TokenType::Slash => n1 / n2,
+                TokenType::Asterisk => n1 * n2,
+                TokenType::Caret => n1.powf(n2),
+
+                _ => {
+                    return Err(Parse(ParseErr::BadToken {
+                        at: self.pointers.current.line as usize,
+                        token: *op,
+                    }));
+                }
+            };
+
+            results = Some(result)
+        }
+
+        Ok(results)
     }
 }

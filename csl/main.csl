@@ -2,7 +2,16 @@ let x : [s] = 10[s];
 let y : [cm] = 10[cm];
 let speed : [cm/s] = y / x;
 
-let l2 : [cm^2] = y^2 * 9 / 2;
+let negl : [-cm] = -y;
+let l2 : [cm^2] = y^2;
+let other_s = 100[s];
 
+let eq = x == other_s;
+let eq2 = x > other_s;
+
+print(x);
 print(l2);
+print(negl);
+print(eq);
+
 print(speed);

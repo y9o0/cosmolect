@@ -81,4 +81,6 @@ pub enum HirErr {
     Unexpected { message: String },
     #[error("Expected '{}' but found '{}' instead!", exp, found)]
     Expected { exp: String, found: String },
+    #[error("Incompatible: the value '{}' and '{}' are incompatible", v1, v2)]
+    Incompatible { v1: String, v2: String },
 }

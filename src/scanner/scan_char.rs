@@ -33,16 +33,16 @@ impl Scanner {
             '^' => self.add_token(TokenType::Caret),
             '>' => {
                 if self.match_next('=') {
-                    self.add_token(TokenType::GreaterThan);
-                } else {
                     self.add_token(TokenType::GreaterThanEq);
+                } else {
+                    self.add_token(TokenType::GreaterThan);
                 }
             }
             '<' => {
                 if self.match_next('=') {
-                    self.add_token(TokenType::LessThan);
-                } else {
                     self.add_token(TokenType::LessThanEq);
+                } else {
+                    self.add_token(TokenType::LessThan);
                 }
             }
             '!' => {
