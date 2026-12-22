@@ -44,8 +44,8 @@ impl ExprGen for Parser {
             }
 
             LowExpr::Ggv(index) => {
-                self.emit_constant(Values::Number(index as f64));
                 self.emit_byte(OpCodes::GetGlobal);
+                self.emit_raw_byte(index as u16);
             }
 
             LowExpr::PostFix { expr, op } => {

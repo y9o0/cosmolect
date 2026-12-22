@@ -11,7 +11,7 @@ impl Parser {
         self.emit_byte(byte2);
     }
 
-    fn emit_raw_byte(&mut self, byte: u8) {
+    pub fn emit_raw_byte(&mut self, byte: u16) {
         self.chunk.write(byte);
     }
 
@@ -20,6 +20,6 @@ impl Parser {
 
         let index = self.chunk.constants.add(value);
 
-        self.emit_raw_byte(index as u8);
+        self.emit_raw_byte(index as u16);
     }
 }

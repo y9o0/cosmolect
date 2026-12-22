@@ -42,7 +42,7 @@ impl Parser {
 
             _ => {
                 return Err(Parse(ParseErr::BadToken {
-                    at: self.pointers.line,
+                    at: self.pointers.current.line as usize,
                     token: *op,
                 }));
             }
@@ -53,11 +53,20 @@ impl Parser {
         let result = match on {
             TokenType::Numbers => self.unit_number()?,
 
+            x if x.is_mconstants() => self.math_constants_units()?,
+
             TokenType::Identifier => {
-                let (unit, scale) = to_unit(
+                let Ok((unit, scale)) = to_unit(
                     self.pointers.current.line as usize,
                     &self.pointers.current.lexeme,
-                )?;
+                ) else {
+                    return Err(Parse(ParseErr::Unexpected {
+                        at: self.pointers.current.line as usize,
+                        message: format!(
+                            "the exponent must be known at compile time, thus it must be a constant, and not a variable which is only known at runtime"
+                        ),
+                    }));
+                };
 
                 Units::from(unit, scale, None)
             }
@@ -100,6 +109,8 @@ impl Parser {
     }
 
     pub fn operate_infix(&self, u1: Units, op: &TokenType, u2: Units) -> CosmoResult<Units> {
+        self.check_op(u1, *op, u2)?;
+
         let result = match op {
             TokenType::Slash => u1 / u2,
             TokenType::Asterisk => u1 * u2,
@@ -112,7 +123,14 @@ impl Parser {
                     }));
                 }
 
-                self.value_unit(u2.value.expect("Expected a value but found none!"), u1, op)?
+                let Some(v) = u2.value else {
+                    return Err(Parse(ParseErr::Unexpected {
+                        at: self.pointers.current.line as usize,
+                        message: format!("the exponent must be known, but found none instead!"),
+                    }));
+                };
+
+                self.value_unit(v, u1, op)?
             }
 
             x if x.is_comp() => {

@@ -1,7 +1,7 @@
 use super::*;
 
 pub struct Chunk {
-    pub code: Vec<u8>,
+    pub code: Vec<u16>,
     pub constants: ValuesPool,
 }
 
@@ -13,7 +13,7 @@ impl Chunk {
         }
     }
 
-    pub fn write(&mut self, byte: u8) {
+    pub fn write(&mut self, byte: u16) {
         self.code.push(byte);
     }
 }

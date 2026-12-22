@@ -12,8 +12,8 @@ pub enum TokenType {
     Caret,            // ^
     LessThan,         // <
     GreaterThan,      // >
-    LessThanEq,       // >=
-    GreaterThanEq,    // <=
+    LessThanEq,       // <=
+    GreaterThanEq,    // >=
     EqualEqual,       // ==
     NotEqual,         // !=
     Colon,            // :

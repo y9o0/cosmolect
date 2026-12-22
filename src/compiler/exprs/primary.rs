@@ -8,7 +8,7 @@ impl Parser {
 
         let Ok(num) = num.parse::<f64>() else {
             return Err(CosmoErr::Parse(ParseErr::Unexpected {
-                at: self.pointers.line,
+                at: self.pointers.current.line as usize,
                 message: format!("Couldn't parse the lexeme into a number -> '{}' ", num),
             }));
         };

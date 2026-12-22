@@ -55,3 +55,23 @@ impl TokenType {
         matches!(self, TokenType::Bang | TokenType::As)
     }
 }
+
+impl TokenType {
+    pub fn to_string(&self) -> String {
+        let result = match self {
+            Self::Plus => "+",
+            Self::Minus => "-",
+            Self::Caret => "^",
+            Self::Slash => "/",
+            Self::Asterisk => "*",
+            Self::Bang => "!",
+
+            _ => unimplemented!(
+                "the token '{:?}' is unimplemented for the to_string methode!",
+                self
+            ),
+        };
+
+        result.to_string()
+    }
+}

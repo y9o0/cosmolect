@@ -1,3 +1,5 @@
+use std::f64::consts::{E, PI};
+
 use super::*;
 
 // mass, length, time
@@ -77,13 +79,11 @@ impl std::ops::Neg for Units {
     fn neg(mut self) -> Self::Output {
         let scale = -self.scale;
 
-        let unit = (-self.unit.0, -self.unit.1, -self.unit.2);
-
         if let Some(v) = self.value {
             self.value = Some(-v)
         }
 
-        Units::from(unit, scale, self.value)
+        Units::from(self.unit, scale, self.value)
     }
 }
 
@@ -212,7 +212,7 @@ impl Parser {
             .ok()
             .ok_or_else(|| {
                 CosmoErr::Parse(ParseErr::Unexpected {
-                    at: self.pointers.line,
+                    at: self.pointers.current.line as usize,
                     message: format!(
                         "Couldn't parse the lexeme into a number -> '{}' ",
                         self.pointers.current.lexeme
@@ -252,5 +252,37 @@ impl Parser {
         }
 
         Ok(results)
+    }
+
+    pub fn check_op(&self, u1: Units, op: TokenType, u2: Units) -> CosmoResult<()> {
+        if matches!(op, TokenType::Plus | TokenType::Minus) && u1 != u2 {
+            return Err(Parse(ParseErr::Illegal {
+                message: format!(
+                    "the operation '{} {} {}' is physically illegally!",
+                    from_unit(u1),
+                    op.to_string(),
+                    from_unit(u2)
+                ),
+                line: self.pointers.current.line as usize,
+            }));
+        }
+
+        Ok(())
+    }
+
+    pub fn math_constants_units(&self) -> CosmoResult<Units> {
+        let result = match self.pointers.current.token_type {
+            TokenType::Pi => PI,
+            TokenType::Euler => E,
+
+            _ => {
+                return Err(Parse(ParseErr::BadToken {
+                    at: self.pointers.current.line as usize,
+                    token: self.pointers.current.token_type,
+                }));
+            }
+        };
+
+        Ok(Units::from(NONE_UNI, 1.0, Some(result)))
     }
 }

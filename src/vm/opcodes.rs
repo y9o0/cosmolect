@@ -29,7 +29,7 @@ pub trait OpCode {
     fn to_opcode(self) -> CosmoResult<OpCodes>;
 }
 
-impl OpCode for u8 {
+impl OpCode for u16 {
     fn to_opcode(self) -> CosmoResult<OpCodes> {
         Ok(match self {
             0 => OpCodes::Return,
@@ -61,7 +61,7 @@ impl OpCode for u8 {
 }
 
 impl OpCodes {
-    pub fn to_num(&self) -> u8 {
+    pub fn to_num(&self) -> u16 {
         match self {
             OpCodes::Return => 0,
             OpCodes::Constant => 1,

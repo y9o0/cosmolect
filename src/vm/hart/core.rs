@@ -59,10 +59,12 @@ impl Vm {
                 OpCodes::NotEqual => self.binary("!=")?,
                 OpCodes::Factorial => self.postfix("!")?,
                 OpCodes::Abs => {
-                    let v = self
-                        .pop_checked()?
-                        .to_num()
-                        .expect("Expected a number, but found none!");
+                    let Some(v) = self.pop_checked()?.to_num() else {
+                        return Err(CosmoErr::Vm(VmErr::Expected {
+                            exp: "number".to_string(),
+                            found: "none".to_string(),
+                        }));
+                    };
 
                     self.stack.push(Values::Number(v.abs()));
                 }
@@ -77,10 +79,7 @@ impl Vm {
                 }
 
                 OpCodes::GetGlobal => {
-                    let index = self
-                        .pop_checked()?
-                        .to_num()
-                        .expect("Expected an index, but found none!");
+                    let index = self.read_byte()?;
 
                     let Some(x) = self.globals.get(index as usize) else {
                         return Err(CosmoErr::Vm(VmErr::NotFound {
@@ -97,7 +96,7 @@ impl Vm {
         }
     }
 
-    fn read_byte(&mut self) -> CosmoResult<u8> {
+    fn read_byte(&mut self) -> CosmoResult<u16> {
         let b = self.chunk.code.get(self.ip);
 
         let Some(b) = b else {

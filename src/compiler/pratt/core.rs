@@ -60,7 +60,7 @@ impl Parser {
 
             _ => {
                 return Err(CosmoErr::Parse(ParseErr::BadToken {
-                    at: self.pointers.line,
+                    at: self.pointers.current.line as usize,
                     token: on,
                 }));
             }

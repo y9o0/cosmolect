@@ -2,15 +2,19 @@ use super::*;
 
 impl Vm {
     pub fn binary(&mut self, op: &str) -> CosmoResult<()> {
-        let rhs = self
-            .pop_checked()?
-            .to_num()
-            .expect("Expected a number, but found none!");
+        let Some(rhs) = self.pop_checked()?.to_num() else {
+            return Err(CosmoErr::Vm(VmErr::Expected {
+                exp: "number".to_string(),
+                found: "none".to_string(),
+            }));
+        };
 
-        let lhs = self
-            .pop_checked()?
-            .to_num()
-            .expect("Expected a number, but found none!");
+        let Some(lhs) = self.pop_checked()?.to_num() else {
+            return Err(CosmoErr::Vm(VmErr::Expected {
+                exp: "number".to_string(),
+                found: "none".to_string(),
+            }));
+        };
 
         match op {
             "+" => self.stack.push(Values::Number(lhs + rhs)),
@@ -35,10 +39,12 @@ impl Vm {
     }
 
     pub fn unary(&mut self, op: &str) -> CosmoResult<()> {
-        let rhs = self
-            .pop_checked()?
-            .to_num()
-            .expect("Expected a number, but found none!");
+        let Some(rhs) = self.pop_checked()?.to_num() else {
+            return Err(CosmoErr::Vm(VmErr::Expected {
+                exp: "number".to_string(),
+                found: "none".to_string(),
+            }));
+        };
 
         match op {
             "-" => self.stack.push(Values::Number(-rhs)),
@@ -54,10 +60,12 @@ impl Vm {
     }
 
     pub fn postfix(&mut self, op: &str) -> CosmoResult<()> {
-        let rhs = self
-            .pop_checked()?
-            .to_num()
-            .expect("Expected a number, but found none!");
+        let Some(rhs) = self.pop_checked()?.to_num() else {
+            return Err(CosmoErr::Vm(VmErr::Expected {
+                exp: "number".to_string(),
+                found: "none".to_string(),
+            }));
+        };
 
         match op {
             "!" => {
@@ -65,6 +73,10 @@ impl Vm {
 
                 for i in 1..num as i64 {
                     num *= i as f64;
+                }
+
+                if num == 0.0 {
+                    num = 1.0;
                 }
 
                 self.stack.push(Values::Number(num))

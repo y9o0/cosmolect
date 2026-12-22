@@ -46,6 +46,9 @@ pub enum ParseErr {
     BadToken { at: usize, token: TokenType },
     #[error("Expected '{:?}' but found '{:?}' instead!", exp, found)]
     Expected { exp: TokenType, found: TokenType },
+
+    #[error("Illegal : {} at {}", message, line)]
+    Illegal { message: String, line: usize },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -62,6 +65,8 @@ pub enum VmErr {
     NotFound { message: String },
     #[error("Unexpected : {}", message)]
     Unexpected { message: String },
+    #[error("Expected '{}' but found '{}' instead!", exp, found)]
+    Expected { exp: String, found: String },
 }
 
 #[allow(warnings)]
