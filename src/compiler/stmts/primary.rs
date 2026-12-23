@@ -20,7 +20,9 @@ impl Parser {
             if self.peek()?.token_type == TokenType::LeftBracket {
                 self.advance()?;
 
-                units = self.parse_units(0)?;
+                units = self
+                    .parse_units(0)?
+                    .err_unitless(self.pointers.current.line)?;
 
                 self.expect(TokenType::RightBracket)?;
             }

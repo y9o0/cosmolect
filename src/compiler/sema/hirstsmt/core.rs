@@ -30,7 +30,7 @@ impl Parser {
                     .insert(name, self.tracker.var.counter);
 
                 let unit: Units;
-                if units.unit != NONE_UNI {
+                if !units.unit.is_unitless() {
                     unit = units;
 
                     if units.unit != low_expr.unit.unit || units.scale != low_expr.unit.scale {

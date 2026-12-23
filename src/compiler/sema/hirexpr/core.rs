@@ -43,7 +43,7 @@ impl Parser {
                 let l_rhs = self.to_lower_expr(*rhs.clone())?;
 
                 let mut units = Units::none();
-                if l_lhs.unit.unit != NONE_UNI || l_rhs.unit.unit != NONE_UNI {
+                if !l_lhs.unit.unit.is_unitless() || !l_rhs.unit.unit.is_unitless() {
                     units = self.operate_infix(l_lhs.unit, &op, l_rhs.unit)?;
                 }
 
@@ -59,7 +59,7 @@ impl Parser {
             HirExpr::Number { mut value, units } => {
                 let mut unit = Units::none();
 
-                if units.unit != NONE_UNI {
+                if !units.unit.is_unitless() {
                     unit = Units::from(units.unit, units.scale, Some(value));
                 }
 

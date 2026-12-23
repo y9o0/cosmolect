@@ -2,9 +2,12 @@ let x : [s] = 10[s];
 let y : [cm] = 10[cm];
 let speed : [cm/s] = y / x;
 
+# this fails becuase 1 is not a unit!
+# let wired : [1] = 10;
+
 let zzz = 10;
 
-let negl : [-cm] = -y;
+let negl : [cm] = -y;
 let l2 : [cm^2] = y^2;
 let l3 = y^zzz;
 

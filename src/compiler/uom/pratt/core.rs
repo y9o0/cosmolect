@@ -116,7 +116,7 @@ impl Parser {
             TokenType::Asterisk => u1 * u2,
             TokenType::Plus | TokenType::Minus => u1,
             TokenType::Caret => {
-                if !u2.is_unitless() {
+                if !u2.unit.is_unitless() {
                     return Err(Parse(ParseErr::Unexpected {
                         at: self.pointers.current.line as usize,
                         message: "the exponent can not be united!".to_string(),
@@ -144,9 +144,11 @@ impl Parser {
                 u1
             }
 
-            _ if u1.is_unitless() && u2.is_unitless() => {
-                Units::from(NONE_UNI, 1.0, self.normal_ops(u1.value, op, u2.value)?)
-            }
+            _ if u1.unit.is_unitless() && u2.unit.is_unitless() => Units::from(
+                Unit::default(),
+                1.0,
+                self.normal_ops(u1.value, op, u2.value)?,
+            ),
 
             _ => {
                 return Err(Parse(ParseErr::BadToken {
