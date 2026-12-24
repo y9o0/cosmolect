@@ -24,37 +24,46 @@ impl Parser {
             self.expect(TokenType::RightBracket)?;
         }
 
-        Ok(HirExpr::Number { value: num, units })
+        Ok(HirExpr::Number {
+            value: num,
+            units,
+            tag: TypeTags::Number,
+        })
     }
 
     pub fn groping(&mut self, expr: HirExpr) -> CosmoResult<HirExpr> {
         self.expect(TokenType::RightParenthesis)?;
 
-        Ok(HirExpr::Groping(Box::new(expr)))
+        Ok(HirExpr::Groping {
+            expr: Box::new(expr),
+        })
     }
 
     pub fn abs(&mut self, expr: HirExpr) -> CosmoResult<HirExpr> {
         self.expect(TokenType::Pipe)?;
 
-        Ok(HirExpr::Abs(Box::new(expr)))
+        Ok(HirExpr::Abs {
+            expr: Box::new(expr),
+        })
     }
 
     pub fn get_gv(&mut self) -> CosmoResult<HirExpr> {
         let name = self.pointers.current.lexeme.to_string();
-        Ok(HirExpr::Ggv(name))
+
+        Ok(HirExpr::Ggv { name })
     }
 
     pub fn math_constants(&mut self, tok: TokenType) -> CosmoResult<HirExpr> {
-        Ok(match tok {
+        let result = match tok {
             TokenType::Pi => HirExpr::Number {
                 value: PI,
-
                 units: Units::none(),
+                tag: TypeTags::Number,
             },
             TokenType::Euler => HirExpr::Number {
                 value: E,
-
                 units: Units::none(),
+                tag: TypeTags::Number,
             },
 
             _ => {
@@ -63,18 +72,13 @@ impl Parser {
                     token: tok,
                 }));
             }
-        })
+        };
+
+        Ok(result)
     }
 
     pub fn as_expr(&mut self, lhs: HirExpr) -> CosmoResult<HirExpr> {
-        self.advance()?;
-
-        if self.peek()?.token_type != TokenType::LeftBracket {
-            return Err(Parse(ParseErr::Expected {
-                exp: TokenType::LeftBracket,
-                found: self.peek()?.token_type,
-            }));
-        }
+        self.expect(TokenType::LeftBracket)?;
 
         let units = self
             .parse_units(0)?
@@ -85,6 +89,7 @@ impl Parser {
         Ok(HirExpr::As {
             lhs: Box::new(lhs),
             units: units,
+            tag: TypeTags::Number,
         })
     }
 }

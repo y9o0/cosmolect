@@ -5,40 +5,51 @@ pub enum HirExpr {
     Number {
         value: f64,
         units: Units,
+        tag: TypeTags,
     },
 
     Binary {
         lhs: Box<HirExpr>,
         op: TokenType,
         rhs: Box<HirExpr>,
+        tag: TypeTags,
     },
 
     Unary {
         op: TokenType,
         rhs: Box<HirExpr>,
+        tag: TypeTags,
     },
 
-    Groping(Box<HirExpr>),
+    Groping {
+        expr: Box<HirExpr>,
+    },
 
-    Abs(Box<HirExpr>),
+    Abs {
+        expr: Box<HirExpr>,
+    },
 
     PostFix {
         expr: Box<HirExpr>,
         op: TokenType,
+        tag: TypeTags,
     },
 
-    Ggv(String),
+    Ggv {
+        name: String,
+    },
 
     As {
         lhs: Box<HirExpr>,
         units: Units,
+        tag: TypeTags,
     },
 }
 
 impl Parser {
     pub fn to_lower_expr(&mut self, hir: HirExpr) -> CosmoResult<Lower> {
         match hir {
-            HirExpr::Binary { lhs, op, rhs } => {
+            HirExpr::Binary { lhs, op, rhs, tag } => {
                 let l_lhs = self.to_lower_expr(*lhs)?;
                 let l_rhs = self.to_lower_expr(*rhs.clone())?;
 
@@ -53,10 +64,21 @@ impl Parser {
                     rhs: Box::new(l_rhs.expr),
                 };
 
-                Ok(Lower::from(lexpr, units))
+                if l_lhs.tag != l_rhs.tag {
+                    return Err(CosmoErr::Hir(HirErr::Incompatible {
+                        v1: l_lhs.tag.to_string(),
+                        v2: l_rhs.tag.to_string(),
+                    }));
+                }
+
+                Ok(Lower::from(lexpr, units, tag))
             }
 
-            HirExpr::Number { mut value, units } => {
+            HirExpr::Number {
+                mut value,
+                units,
+                tag,
+            } => {
                 let mut unit = Units::none();
 
                 if !units.unit.is_unitless() {
@@ -64,24 +86,24 @@ impl Parser {
                 }
 
                 unit.value = Some(value);
-
                 value = value * units.scale;
 
                 Ok(Lower {
                     expr: LowExpr::Number { value },
                     unit,
+                    tag,
                 })
             }
 
-            HirExpr::Groping(x) => {
-                let le = self.to_lower_expr(*x)?;
+            HirExpr::Groping { expr } => {
+                let le = self.to_lower_expr(*expr)?;
 
                 let lexpr = LowExpr::Groping(Box::new(le.expr));
 
-                Ok(Lower::from(lexpr, le.unit))
+                Ok(Lower::from(lexpr, le.unit, le.tag))
             }
 
-            HirExpr::Unary { op, rhs } => {
+            HirExpr::Unary { op, rhs, tag } => {
                 let mut le = self.to_lower_expr(*rhs)?;
 
                 let lexpr = LowExpr::Unary {
@@ -100,18 +122,18 @@ impl Parser {
                     }
                 }
 
-                Ok(Lower::from(lexpr, le.unit))
+                Ok(Lower::from(lexpr, le.unit, tag))
             }
 
-            HirExpr::Abs(x) => {
-                let le = self.to_lower_expr(*x)?;
+            HirExpr::Abs { expr } => {
+                let le = self.to_lower_expr(*expr)?;
 
                 let lexpr = LowExpr::Abs(Box::new(le.expr));
 
-                Ok(Lower::from(lexpr, le.unit))
+                Ok(Lower::from(lexpr, le.unit, le.tag))
             }
 
-            HirExpr::Ggv(name) => {
+            HirExpr::Ggv { name } => {
                 if !self.tracker.var.gv_table.contains_key(&name) {
                     return Err(CosmoErr::Hir(HirErr::NotFound {
                         message: format!("the variable name '{}' does not exist", name),
@@ -132,10 +154,16 @@ impl Parser {
                     units = uni
                 }
 
-                Ok(Lower::from(LowExpr::Ggv(*index), units))
+                let Some(tag) = self.tracker.var.tags.get(*index) else {
+                    return Err(CosmoErr::Hir(HirErr::NotFound {
+                        message: "expected a tag, but found none!".to_string(),
+                    }));
+                };
+
+                Ok(Lower::from(LowExpr::Ggv(*index), units, *tag))
             }
 
-            HirExpr::PostFix { expr, op } => {
+            HirExpr::PostFix { expr, op, tag } => {
                 let le = self.to_lower_expr(*expr)?;
 
                 let lexpr = LowExpr::PostFix {
@@ -146,10 +174,11 @@ impl Parser {
                 Ok(Lower {
                     expr: lexpr,
                     unit: le.unit,
+                    tag,
                 })
             }
 
-            HirExpr::As { lhs, units } => {
+            HirExpr::As { lhs, units, tag } => {
                 let lhs = self.to_lower_expr(*lhs)?;
 
                 let lexpr = LowExpr::Binary {
@@ -172,6 +201,7 @@ impl Parser {
                 Ok(Lower {
                     expr: lexpr,
                     unit: units,
+                    tag,
                 })
             }
         }

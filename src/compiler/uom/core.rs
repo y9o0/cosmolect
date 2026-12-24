@@ -1,5 +1,3 @@
-use std::f64::consts::{E, PI};
-
 use super::*;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -202,7 +200,7 @@ pub fn to_unit(line: usize, identifier: &str) -> CosmoResult<(Unit, f64)> {
     let result = match identifier {
         // base unit for mass
         "kg" | "kilograms" => (Unit::mass(), 1.0),
-        "g" | "grams" => (Unit::mass(), 1000.0),
+        "g" | "grams" => (Unit::mass(), 0.001),
 
         // base unit for time
         "s" | "seconds" => (Unit::time(), 1.0),
@@ -272,8 +270,20 @@ impl Parser {
 
             match op {
                 TokenType::Caret => {
+                    if value.fract() != 0.0 {
+                        return Err(Parse(ParseErr::Unexpected {
+                            at: self.pointers.current.line as usize,
+
+                            message: format!(
+                                "the number '{}' must be whole number and not a fraction",
+                                value
+                            ),
+                        }));
+                    }
+
                     array[i as usize] = iv * value as i8;
                 }
+                TokenType::Plus | TokenType::Minus => {}
 
                 _ => {
                     return Err(Parse(ParseErr::BadToken {
@@ -343,10 +353,12 @@ impl Parser {
     }
 
     pub fn check_op(&self, u1: Units, op: TokenType, u2: Units) -> CosmoResult<()> {
-        if matches!(op, TokenType::Plus | TokenType::Minus) && u1 != u2 {
+        if matches!(op, TokenType::Plus | TokenType::Minus)
+            && (u1.unit != u2.unit || u1.scale != u2.scale)
+        {
             return Err(Parse(ParseErr::Illegal {
                 message: format!(
-                    "the operation '{} {} {}' is physically illegally!",
+                    "the operation '{} {} {}' is physically illegal!",
                     from_unit(u1),
                     op.to_string(),
                     from_unit(u2)
@@ -356,21 +368,5 @@ impl Parser {
         }
 
         Ok(())
-    }
-
-    pub fn math_constants_units(&self) -> CosmoResult<Units> {
-        let result = match self.pointers.current.token_type {
-            TokenType::Pi => PI,
-            TokenType::Euler => E,
-
-            _ => {
-                return Err(Parse(ParseErr::BadToken {
-                    at: self.pointers.current.line as usize,
-                    token: self.pointers.current.token_type,
-                }));
-            }
-        };
-
-        Ok(Units::from(Unit::default(), 1.0, Some(result)))
     }
 }

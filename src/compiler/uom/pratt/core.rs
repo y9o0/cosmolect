@@ -53,8 +53,6 @@ impl Parser {
         let result = match on {
             TokenType::Numbers => self.unit_number()?,
 
-            x if x.is_mconstants() => self.math_constants_units()?,
-
             TokenType::Identifier => {
                 let Ok((unit, scale)) = to_unit(
                     self.pointers.current.line as usize,
@@ -91,7 +89,7 @@ impl Parser {
 
         let rhs = match op {
             TokenType::LeftParenthesis => {
-                self.expect(TokenType::LeftParenthesis)?;
+                self.expect(TokenType::RightParenthesis)?;
 
                 rhs
             }
@@ -112,6 +110,12 @@ impl Parser {
         self.check_op(u1, *op, u2)?;
 
         let result = match op {
+            _ if u1.unit.is_unitless() && u2.unit.is_unitless() => Units::from(
+                Unit::default(),
+                1.0,
+                self.normal_ops(u1.value, op, u2.value)?,
+            ),
+
             TokenType::Slash => u1 / u2,
             TokenType::Asterisk => u1 * u2,
             TokenType::Plus | TokenType::Minus => u1,
@@ -143,12 +147,6 @@ impl Parser {
 
                 u1
             }
-
-            _ if u1.unit.is_unitless() && u2.unit.is_unitless() => Units::from(
-                Unit::default(),
-                1.0,
-                self.normal_ops(u1.value, op, u2.value)?,
-            ),
 
             _ => {
                 return Err(Parse(ParseErr::BadToken {

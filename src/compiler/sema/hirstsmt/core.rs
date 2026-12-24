@@ -52,6 +52,11 @@ impl Parser {
                     .units
                     .insert(self.tracker.var.counter, unit);
 
+                self.tracker
+                    .var
+                    .tags
+                    .insert(self.tracker.var.counter, low_expr.tag);
+
                 self.tracker.var.counter += 1;
 
                 Ok(LowStmt::Let(low_expr.expr))

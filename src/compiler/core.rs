@@ -15,6 +15,7 @@ pub struct Var {
     pub gv_table: HashMap<String, usize>,
     pub counter: usize,
     pub units: Vec<Units>,
+    pub tags: Vec<TypeTags>,
 }
 
 impl Var {
@@ -23,6 +24,7 @@ impl Var {
             gv_table: HashMap::new(),
             counter: 0,
             units: Vec::new(),
+            tags: Vec::new(),
         }
     }
 }
@@ -46,6 +48,23 @@ impl Pointers {
             previous: Token::none(),
             line: 0,
         }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum TypeTags {
+    Number,
+    Bool,
+}
+
+impl ToString for TypeTags {
+    fn to_string(&self) -> String {
+        let result = match self {
+            Self::Bool => "Bool",
+            Self::Number => "Number",
+        };
+
+        result.to_string()
     }
 }
 

@@ -32,10 +32,11 @@ pub enum LowExpr {
 pub struct Lower {
     pub expr: LowExpr,
     pub unit: Units,
+    pub tag: TypeTags,
 }
 
 impl Lower {
-    pub fn from(expr: LowExpr, unit: Units) -> Lower {
-        Lower { expr, unit }
+    pub fn from(expr: LowExpr, unit: Units, tag: TypeTags) -> Lower {
+        Lower { expr, unit, tag }
     }
 }
