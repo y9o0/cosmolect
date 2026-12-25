@@ -26,10 +26,6 @@ impl Parser {
             let rhs = self.parse_units(r_bp)?;
 
             lhs = self.operate_infix(lhs, &op, rhs)?;
-
-            if let Some(v) = lhs.value {
-                lhs = self.value_unit(v, lhs, &op)?;
-            }
         }
 
         Ok(lhs)
@@ -54,17 +50,30 @@ impl Parser {
             TokenType::Numbers => self.unit_number()?,
 
             TokenType::Identifier => {
-                let Ok((unit, scale)) = to_unit(
+                if let Some((name, index)) = self
+                    .tracker
+                    .consts
+                    .consts_table
+                    .iter()
+                    .find(|x| x.0 == &self.pointers.current.lexeme)
+                {
+                    let Some(constant) = self.tracker.consts.const_contant.get(*index) else {
+                        return Err(Parse(ParseErr::Unexpected {
+                            at: self.pointers.current.line as usize,
+                            message: format!(
+                                "Couldn't find the contant of the constant '{}' where it should be found! ",
+                                name
+                            ),
+                        }));
+                    };
+
+                    return Ok(constant.0);
+                }
+
+                let (unit, scale) = to_unit(
                     self.pointers.current.line as usize,
                     &self.pointers.current.lexeme,
-                ) else {
-                    return Err(Parse(ParseErr::Unexpected {
-                        at: self.pointers.current.line as usize,
-                        message: format!(
-                            "the exponent must be known at compile time, thus it must be a constant, and not a variable which is only known at runtime"
-                        ),
-                    }));
-                };
+                )?;
 
                 Units::from(unit, scale, None)
             }
@@ -118,7 +127,8 @@ impl Parser {
 
             TokenType::Slash => u1 / u2,
             TokenType::Asterisk => u1 * u2,
-            TokenType::Plus | TokenType::Minus => u1,
+            TokenType::Plus => u1 + u2,
+            TokenType::Minus => u1 - u2,
             TokenType::Caret => {
                 if !u2.unit.is_unitless() {
                     return Err(Parse(ParseErr::Unexpected {

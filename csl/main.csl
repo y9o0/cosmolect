@@ -1,49 +1,7 @@
-let x : [s] = 10[s];
-let y : [cm] = 10[cm];
-let speed : [cm/s] = y / x;
+const SQ2 = 2!;
 
-# this fails becuase 1 is not a unit!
-# let wired : [1] = 10;
+let z : [cm * SQ2] = 10[cm] * SQ2;
+let w : [kg ^ (1 + (1 * 2))] = 10[kg ^ (1 + (1 * 2))];
 
-let zzz = 10;
-
-let negl : [cm] = -y;
-let l2 : [cm^2] = y^2;
-let l3 = y^zzz;
-
-# this wont work becuase the exp is a var,
-# which is not known at compile time,
-# thus the unit wont be flipped!
-# let wont_work = 10[h^zzz];
-
-let other_s = 100[s];
-
-let eq = x == other_s;
-let eq2 = x > other_s;
-
-print(x);
-print(l2);
-print(negl);
-print(eq);
-
-# this is physically illegal
-# let test = 10[kg] + 10[g];
-
-print(speed);
-
-
-let fac = 0!;
-print(fac);
-
-let test : [m^2] = 1[m^(1 + 1)];
-print(test);
-
-let test2 : [m] = 1[m] + 2[m];
-print(test2);
-
-let test3 : [cm] = 10[m] as [cm];
-
-let test4 : [cm^2] = 10[cm^(1+1)];
-
-let g1 : [g] =  1[g];
-print(g1);
+print(z);
+print(w);

@@ -25,6 +25,7 @@ pub enum TokenType {
 
     Print, // Print
     Let,   // let
+    Const, // const
 
     Pi,    // π | pi
     Euler, // e

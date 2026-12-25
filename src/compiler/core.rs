@@ -9,6 +9,7 @@ pub struct Parser {
 
 pub struct Tracker {
     pub var: Var,
+    pub consts: Const,
 }
 
 pub struct Var {
@@ -16,6 +17,12 @@ pub struct Var {
     pub counter: usize,
     pub units: Vec<Units>,
     pub tags: Vec<TypeTags>,
+}
+
+pub struct Const {
+    pub consts_table: HashMap<String, usize>,
+    pub const_contant: Vec<(Units, TypeTags, LowExpr)>,
+    pub counter: usize,
 }
 
 impl Var {
@@ -29,9 +36,22 @@ impl Var {
     }
 }
 
+impl Const {
+    pub fn new() -> Self {
+        Self {
+            consts_table: HashMap::new(),
+            const_contant: Vec::new(),
+            counter: 0,
+        }
+    }
+}
+
 impl Tracker {
     pub fn new() -> Self {
-        Self { var: Var::new() }
+        Self {
+            var: Var::new(),
+            consts: Const::new(),
+        }
     }
 }
 
@@ -75,16 +95,11 @@ pub fn compile(source: &str) -> CosmoResult<()> {
 
     parser.chunk = chunk;
 
-    let mut hirstmt = Vec::new();
-    while parser.peek()?.token_type != TokenType::Eof {
-        let parsed = parser.parse_stmt()?;
-        hirstmt.push(parsed);
-    }
-
     let mut lowered_stmt = Vec::new();
-    for e in hirstmt {
-        let e = parser.to_lower_stmt(e)?;
-        lowered_stmt.push(e);
+    while parser.peek()?.token_type != TokenType::Eof {
+        let hir = parser.parse_stmt()?;
+        let lowered = parser.to_lower_stmt(hir)?;
+        lowered_stmt.push(lowered);
     }
 
     for le in lowered_stmt {

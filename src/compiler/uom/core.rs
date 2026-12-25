@@ -196,6 +196,32 @@ impl std::ops::Neg for Units {
     }
 }
 
+impl std::ops::Add for Units {
+    type Output = Units;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        let mut value: Option<f64> = None;
+        if let (Some(v1), Some(v2)) = (self.value, rhs.value) {
+            value = Some(v1 + v2);
+        }
+
+        Units::from(self.unit, self.scale, value)
+    }
+}
+
+impl std::ops::Sub for Units {
+    type Output = Units;
+
+    fn sub(self, rhs: Self) -> Self::Output {
+        let mut value: Option<f64> = None;
+        if let (Some(v1), Some(v2)) = (self.value, rhs.value) {
+            value = Some(v1 - v2);
+        }
+
+        Units::from(self.unit, self.scale, value)
+    }
+}
+
 pub fn to_unit(line: usize, identifier: &str) -> CosmoResult<(Unit, f64)> {
     let result = match identifier {
         // base unit for mass
@@ -263,26 +289,27 @@ pub fn from_unit(unit: Units) -> String {
 
 impl Parser {
     pub fn value_unit(&self, value: f64, mut units: Units, op: &TokenType) -> CosmoResult<Units> {
+        if value.fract() != 0.0 {
+            return Err(Parse(ParseErr::Unexpected {
+                at: self.pointers.current.line as usize,
+
+                message: format!(
+                    "the number '{}' must be whole number and not a fraction",
+                    value
+                ),
+            }));
+        }
+
         let mut array: [i8; 7] = units.unit.as_array();
 
         for i in 0..array.len() {
             let iv = array[i as usize];
 
             match op {
-                TokenType::Caret => {
-                    if value.fract() != 0.0 {
-                        return Err(Parse(ParseErr::Unexpected {
-                            at: self.pointers.current.line as usize,
+                TokenType::Caret => array[i as usize] = iv * value as i8,
+                TokenType::Asterisk => array[i as usize] = iv + value as i8,
+                TokenType::Slash => array[i as usize] = iv - value as i8,
 
-                            message: format!(
-                                "the number '{}' must be whole number and not a fraction",
-                                value
-                            ),
-                        }));
-                    }
-
-                    array[i as usize] = iv * value as i8;
-                }
                 TokenType::Plus | TokenType::Minus => {}
 
                 _ => {

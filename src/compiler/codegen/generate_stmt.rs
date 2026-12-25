@@ -13,6 +13,8 @@ impl StmtGen for Parser {
 
                 self.emit_byte(OpCodes::DefGlobal);
             }
+
+            LowStmt::Noth => {}
         }
 
         Ok(())

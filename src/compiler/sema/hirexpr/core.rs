@@ -54,6 +54,7 @@ impl Parser {
                 let l_rhs = self.to_lower_expr(*rhs.clone())?;
 
                 let mut units = Units::none();
+                units.value = Self::compute_bop(l_lhs.unit.value, op, l_rhs.unit.value);
                 if !l_lhs.unit.unit.is_unitless() || !l_rhs.unit.unit.is_unitless() {
                     units = self.operate_infix(l_lhs.unit, &op, l_rhs.unit)?;
                 }
@@ -134,6 +135,29 @@ impl Parser {
             }
 
             HirExpr::Ggv { name } => {
+                if self.tracker.consts.consts_table.contains_key(&name) {
+                    let Some((_, index)) = self
+                        .tracker
+                        .consts
+                        .consts_table
+                        .iter()
+                        .find(|x| *x.0 == name)
+                    else {
+                        return Err(CosmoErr::Hir(HirErr::NotFound {
+                            message: "Couldn't find the index of the constant!".to_string(),
+                        }));
+                    };
+
+                    let Some((units, tag, expr)) = self.tracker.consts.const_contant.get(*index)
+                    else {
+                        return Err(CosmoErr::Hir(HirErr::NotFound {
+                            message: "Couldn't find the contant of the constant".to_string(),
+                        }));
+                    };
+
+                    return Ok(Lower::from(expr.clone(), *units, *tag));
+                }
+
                 if !self.tracker.var.gv_table.contains_key(&name) {
                     return Err(CosmoErr::Hir(HirErr::NotFound {
                         message: format!("the variable name '{}' does not exist", name),
@@ -205,5 +229,22 @@ impl Parser {
                 })
             }
         }
+    }
+
+    pub fn compute_bop(lhs: Option<f64>, op: TokenType, rhs: Option<f64>) -> Option<f64> {
+        if let (Some(v1), Some(v2)) = (lhs, rhs) {
+            let result = match op {
+                TokenType::Plus => v1 + v2,
+                TokenType::Minus => v1 - v2,
+                TokenType::Slash => v1 / v2,
+                TokenType::Asterisk => v1 * v2,
+                TokenType::Caret => v1.powf(v2),
+                _ => return None,
+            };
+
+            return Some(result);
+        }
+
+        None
     }
 }
