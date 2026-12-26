@@ -32,6 +32,9 @@ pub enum TokenType {
     Bang,  // !
     As,    // as
 
+    True,  // true
+    False, // false
+
     Eof,
 
     Nai,

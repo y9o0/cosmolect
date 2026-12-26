@@ -8,6 +8,10 @@ pub enum HirExpr {
         tag: TypeTags,
     },
 
+    Bool {
+        value: bool,
+    },
+
     Binary {
         lhs: Box<HirExpr>,
         op: TokenType,
@@ -18,7 +22,6 @@ pub enum HirExpr {
     Unary {
         op: TokenType,
         rhs: Box<HirExpr>,
-        tag: TypeTags,
     },
 
     Groping {
@@ -53,9 +56,19 @@ impl Parser {
                 let l_lhs = self.to_lower_expr(*lhs)?;
                 let l_rhs = self.to_lower_expr(*rhs.clone())?;
 
+                if l_lhs.tag.is_bool()
+                    && !op.is(|x| x == &TokenType::EqualEqual || x == &TokenType::NotEqual)
+                    && l_rhs.tag.is_bool()
+                {
+                    return Err(CosmoErr::Hir(HirErr::Incompatible {
+                        v1: l_lhs.tag.to_string(),
+                        v2: l_rhs.tag.to_string(),
+                    }));
+                }
+
                 let mut units = Units::none();
                 units.value = Self::compute_bop(l_lhs.unit.value, op, l_rhs.unit.value);
-                if !l_lhs.unit.unit.is_unitless() || !l_rhs.unit.unit.is_unitless() {
+                if !l_lhs.unit.si.is_unitless() || !l_rhs.unit.si.is_unitless() {
                     units = self.operate_infix(l_lhs.unit, &op, l_rhs.unit)?;
                 }
 
@@ -82,8 +95,8 @@ impl Parser {
             } => {
                 let mut unit = Units::none();
 
-                if !units.unit.is_unitless() {
-                    unit = Units::from(units.unit, units.scale, Some(value));
+                if !units.si.is_unitless() {
+                    unit = Units::from(units.si, units.scale, Some(value));
                 }
 
                 unit.value = Some(value);
@@ -96,6 +109,11 @@ impl Parser {
                 })
             }
 
+            HirExpr::Bool { value } => {
+                let lexpr = LowExpr::Bool { value };
+                return Ok(Lower::from(lexpr, Units::none(), TypeTags::Bool));
+            }
+
             HirExpr::Groping { expr } => {
                 let le = self.to_lower_expr(*expr)?;
 
@@ -104,8 +122,26 @@ impl Parser {
                 Ok(Lower::from(lexpr, le.unit, le.tag))
             }
 
-            HirExpr::Unary { op, rhs, tag } => {
+            HirExpr::Unary { op, rhs } => {
                 let mut le = self.to_lower_expr(*rhs)?;
+
+                if le.tag.is_bool() && op.is(|x| x != &TokenType::Bang) {
+                    return Err(CosmoErr::Hir(HirErr::Unexpected {
+                        message: format!(
+                            "the value must be a number, but found '{}'!",
+                            le.tag.to_string()
+                        ),
+                    }));
+                }
+
+                if !le.tag.is_bool() && op.is(|x| x == &TokenType::Bang) {
+                    return Err(CosmoErr::Hir(HirErr::Unexpected {
+                        message: format!(
+                            "the value must be a bool, but found '{}'!",
+                            le.tag.to_string()
+                        ),
+                    }));
+                }
 
                 let lexpr = LowExpr::Unary {
                     op,
@@ -114,6 +150,7 @@ impl Parser {
 
                 match op {
                     TokenType::Minus => le.unit = -le.unit,
+                    TokenType::Bang => {}
 
                     _ => {
                         return Err(CosmoErr::Hir(HirErr::BadToken {
@@ -123,11 +160,17 @@ impl Parser {
                     }
                 }
 
-                Ok(Lower::from(lexpr, le.unit, tag))
+                Ok(Lower::from(lexpr, le.unit, le.tag))
             }
 
             HirExpr::Abs { expr } => {
                 let le = self.to_lower_expr(*expr)?;
+
+                if le.tag.is_bool() {
+                    return Err(CosmoErr::Hir(HirErr::Unexpected {
+                        message: "the value must be a number".to_string(),
+                    }));
+                }
 
                 let lexpr = LowExpr::Abs(Box::new(le.expr));
 
@@ -135,6 +178,18 @@ impl Parser {
             }
 
             HirExpr::Ggv { name } => {
+                if self
+                    .tracker
+                    .consts
+                    .consts_table
+                    .iter()
+                    .zip(&self.tracker.var.gv_table)
+                    .find(|(x, y)| x.0 == y.0)
+                    .is_some()
+                {
+                    return Err(CosmoErr::Hir(HirErr::AlreadyExists { name }));
+                }
+
                 if self.tracker.consts.consts_table.contains_key(&name) {
                     let Some((_, index)) = self
                         .tracker
@@ -195,6 +250,12 @@ impl Parser {
                     op,
                 };
 
+                if le.tag.is_bool() {
+                    return Err(CosmoErr::Hir(HirErr::Unexpected {
+                        message: "the value must be a number".to_string(),
+                    }));
+                }
+
                 Ok(Lower {
                     expr: lexpr,
                     unit: le.unit,
@@ -202,28 +263,28 @@ impl Parser {
                 })
             }
 
-            HirExpr::As { lhs, units, tag } => {
-                let lhs = self.to_lower_expr(*lhs)?;
+            HirExpr::As {
+                lhs,
+                mut units,
+                tag,
+            } => {
+                let l_lhs = self.to_lower_expr(*lhs)?;
 
-                let lexpr = LowExpr::Binary {
-                    lhs: Box::new(lhs.expr),
-                    op: TokenType::Slash,
-                    rhs: Box::new(LowExpr::Number { value: units.scale }),
-                };
-
-                if lhs.unit.unit != units.unit {
+                if l_lhs.unit.si != units.si {
                     return Err(CosmoErr::Hir(HirErr::Illegal {
                         message: format!(
                             "can not convert '{}' to '{}'",
-                            from_unit(lhs.unit),
+                            from_unit(l_lhs.unit),
                             from_unit(units),
                         ),
                         line: self.pointers.current.line as usize,
                     }));
                 }
 
+                units.value = l_lhs.unit.value;
+
                 Ok(Lower {
-                    expr: lexpr,
+                    expr: l_lhs.expr,
                     unit: units,
                     tag,
                 })

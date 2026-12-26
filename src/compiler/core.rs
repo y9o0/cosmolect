@@ -77,6 +77,15 @@ pub enum TypeTags {
     Bool,
 }
 
+impl TypeTags {
+    pub fn is_bool(&self) -> bool {
+        match self {
+            Self::Bool => true,
+            _ => false,
+        }
+    }
+}
+
 impl ToString for TypeTags {
     fn to_string(&self) -> String {
         let result = match self {

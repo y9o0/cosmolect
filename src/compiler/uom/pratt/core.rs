@@ -67,6 +67,16 @@ impl Parser {
                         }));
                     };
 
+                    if !constant.0.si.is_unitless() {
+                        return Err(Parse(ParseErr::Unexpected {
+                            at: self.pointers.current.line as usize,
+                            message: format!(
+                                "The constant '{}' must be unitless to be used in this order!",
+                                name
+                            ),
+                        }));
+                    }
+
                     return Ok(constant.0);
                 }
 
@@ -119,18 +129,16 @@ impl Parser {
         self.check_op(u1, *op, u2)?;
 
         let result = match op {
-            _ if u1.unit.is_unitless() && u2.unit.is_unitless() => Units::from(
-                Unit::default(),
-                1.0,
-                self.normal_ops(u1.value, op, u2.value)?,
-            ),
+            _ if u1.si.is_unitless() && u2.si.is_unitless() => {
+                Units::from(Si::default(), 1.0, self.normal_ops(u1.value, op, u2.value)?)
+            }
 
             TokenType::Slash => u1 / u2,
             TokenType::Asterisk => u1 * u2,
             TokenType::Plus => u1 + u2,
             TokenType::Minus => u1 - u2,
             TokenType::Caret => {
-                if !u2.unit.is_unitless() {
+                if !u2.si.is_unitless() {
                     return Err(Parse(ParseErr::Unexpected {
                         at: self.pointers.current.line as usize,
                         message: "the exponent can not be united!".to_string(),
@@ -148,7 +156,7 @@ impl Parser {
             }
 
             x if x.is_comp() => {
-                if (u1.unit, u1.scale) != (u2.unit, u2.scale) {
+                if (u1.si, u1.scale) != (u2.si, u2.scale) {
                     return Err(Hir(HirErr::Incompatible {
                         v1: from_unit(u1),
                         v2: from_unit(u2),

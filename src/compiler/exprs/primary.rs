@@ -92,4 +92,22 @@ impl Parser {
             tag: TypeTags::Number,
         })
     }
+
+    pub fn bools(&self) -> CosmoResult<HirExpr> {
+        let tok = &self.pointers.current.token_type;
+
+        let result = match tok {
+            TokenType::True => true,
+            TokenType::False => false,
+
+            _ => {
+                return Err(Parse(ParseErr::BadToken {
+                    at: self.pointers.current.line as usize,
+                    token: self.pointers.current.token_type,
+                }));
+            }
+        };
+
+        return Ok(HirExpr::Bool { value: result });
+    }
 }

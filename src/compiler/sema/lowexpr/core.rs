@@ -6,6 +6,10 @@ pub enum LowExpr {
         value: f64,
     },
 
+    Bool {
+        value: bool,
+    },
+
     Binary {
         lhs: Box<LowExpr>,
         op: TokenType,

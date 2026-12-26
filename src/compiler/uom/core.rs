@@ -1,7 +1,7 @@
 use super::*;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Unit {
+pub struct Si {
     mass: i8,                      // 0
     time: i8,                      // 1
     length: i8,                    // 2
@@ -11,7 +11,7 @@ pub struct Unit {
     luminous_intensity: i8,        // 6
 }
 
-impl Unit {
+impl Si {
     pub fn mass() -> Self {
         Self {
             mass: 1,
@@ -62,9 +62,9 @@ impl Unit {
     }
 }
 
-impl Unit {
+impl Si {
     pub fn is_unitless(&self) -> bool {
-        *self == Unit::default()
+        *self == Si::default()
     }
 
     pub fn as_array(self) -> [i8; 7] {
@@ -80,8 +80,8 @@ impl Unit {
     }
 }
 
-pub fn from_array_unit(array: [i8; 7]) -> Unit {
-    Unit {
+pub fn from_array_unit(array: [i8; 7]) -> Si {
+    Si {
         mass: array[0],
         time: array[1],
         length: array[2],
@@ -92,7 +92,7 @@ pub fn from_array_unit(array: [i8; 7]) -> Unit {
     }
 }
 
-impl Default for Unit {
+impl Default for Si {
     fn default() -> Self {
         Self {
             mass: 0,
@@ -108,26 +108,26 @@ impl Default for Unit {
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct Units {
-    pub unit: Unit,
+    pub si: Si,
     pub scale: f64,
     pub value: Option<f64>,
 }
 
 impl Units {
-    pub fn from(unit: Unit, scale: f64, value: Option<f64>) -> Self {
-        Self { unit, scale, value }
+    pub fn from(si: Si, scale: f64, value: Option<f64>) -> Self {
+        Self { si, scale, value }
     }
 
     pub fn none() -> Self {
         Self {
-            unit: Unit::default(),
+            si: Si::default(),
             scale: 1.0,
             value: None,
         }
     }
 
     pub fn err_unitless(self, line: u32) -> CosmoResult<Units> {
-        if self.unit.is_unitless() {
+        if self.si.is_unitless() {
             return Err(Parse(ParseErr::Unexpected {
                 at: line as usize,
                 message: "an unit can not be a pure constant!".to_string(),
@@ -145,7 +145,7 @@ impl std::ops::Mul for Units {
         let mut array: [i8; 7] = [0, 0, 0, 0, 0, 0, 0];
         let mut counter: usize = 0;
 
-        for (i, a) in self.unit.as_array().iter().zip(rhs.unit.as_array()) {
+        for (i, a) in self.si.as_array().iter().zip(rhs.si.as_array()) {
             array[counter] = *i + a;
             counter += 1;
         }
@@ -168,7 +168,7 @@ impl std::ops::Div for Units {
         let mut array: [i8; 7] = [0, 0, 0, 0, 0, 0, 0];
         let mut counter: usize = 0;
 
-        for (i, a) in self.unit.as_array().iter().zip(rhs.unit.as_array()) {
+        for (i, a) in self.si.as_array().iter().zip(rhs.si.as_array()) {
             array[counter] = *i - a;
             counter += 1;
         }
@@ -192,7 +192,7 @@ impl std::ops::Neg for Units {
             self.value = Some(-v)
         }
 
-        Units::from(self.unit, self.scale, self.value)
+        Units::from(self.si, self.scale, self.value)
     }
 }
 
@@ -205,7 +205,7 @@ impl std::ops::Add for Units {
             value = Some(v1 + v2);
         }
 
-        Units::from(self.unit, self.scale, value)
+        Units::from(self.si, self.scale, value)
     }
 }
 
@@ -218,37 +218,37 @@ impl std::ops::Sub for Units {
             value = Some(v1 - v2);
         }
 
-        Units::from(self.unit, self.scale, value)
+        Units::from(self.si, self.scale, value)
     }
 }
 
-pub fn to_unit(line: usize, identifier: &str) -> CosmoResult<(Unit, f64)> {
+pub fn to_unit(line: usize, identifier: &str) -> CosmoResult<(Si, f64)> {
     let result = match identifier {
         // base unit for mass
-        "kg" | "kilograms" => (Unit::mass(), 1.0),
-        "g" | "grams" => (Unit::mass(), 0.001),
+        "kg" | "kilograms" => (Si::mass(), 1.0),
+        "g" | "grams" => (Si::mass(), 0.001),
 
         // base unit for time
-        "s" | "seconds" => (Unit::time(), 1.0),
-        "min" | "minutes" => (Unit::time(), 60.0),
-        "h" | "hours" => (Unit::time(), 3600.0),
+        "s" | "seconds" => (Si::time(), 1.0),
+        "min" | "minutes" => (Si::time(), 60.0),
+        "h" | "hours" => (Si::time(), 3600.0),
 
         // base unit for length
-        "m" | "meters" => (Unit::length(), 1.0),
-        "cm" | "centimeters" => (Unit::length(), 0.01),
-        "km" | "kilometers" => (Unit::length(), 1000.0),
+        "m" | "meters" => (Si::length(), 1.0),
+        "cm" | "centimeters" => (Si::length(), 0.01),
+        "km" | "kilometers" => (Si::length(), 1000.0),
 
         // base unit for tT
-        "k" | "kelvin" => (Unit::tt(), 1.0),
+        "k" | "kelvin" => (Si::tt(), 1.0),
 
         // base unit for aos
-        "mol" | "mole" => (Unit::aos(), 1.0),
+        "mol" | "mole" => (Si::aos(), 1.0),
 
         // base unit for li
-        "cd" | "candela" => (Unit::li(), 1.0),
+        "cd" | "candela" => (Si::li(), 1.0),
 
         // base unit for ec
-        "A" | "ampere" => (Unit::ec(), 1.0),
+        "A" | "ampere" => (Si::ec(), 1.0),
 
         _ => {
             return Err(CosmoErr::Hir(HirErr::Unrecognized {
@@ -262,26 +262,26 @@ pub fn to_unit(line: usize, identifier: &str) -> CosmoResult<(Unit, f64)> {
 }
 
 pub fn from_unit(unit: Units) -> String {
-    let result = match (unit.unit, unit.scale) {
-        x if x.0 == Unit::mass() && x.1 == 1.0 => "Kilograms",
-        x if x.0 == Unit::mass() && x.1 == 1000.0 => "Grams",
+    let result = match (unit.si, unit.scale) {
+        x if x.0 == Si::mass() && x.1 == 1.0 => "Kilograms",
+        x if x.0 == Si::mass() && x.1 == 1000.0 => "Grams",
 
-        x if x.0 == Unit::time() && x.1 == 1.0 => "Seconds",
-        x if x.0 == Unit::time() && x.1 == 60.0 => "Minutes",
-        x if x.0 == Unit::time() && x.1 == 3600.0 => "Hours",
+        x if x.0 == Si::time() && x.1 == 1.0 => "Seconds",
+        x if x.0 == Si::time() && x.1 == 60.0 => "Minutes",
+        x if x.0 == Si::time() && x.1 == 3600.0 => "Hours",
 
-        x if x.0 == Unit::length() && x.1 == 1.0 => "Meters",
-        x if x.0 == Unit::length() && x.1 == 0.01 => "Centimeters",
-        x if x.0 == Unit::length() && x.1 == 1000.0 => "Kilometers",
+        x if x.0 == Si::length() && x.1 == 1.0 => "Meters",
+        x if x.0 == Si::length() && x.1 == 0.01 => "Centimeters",
+        x if x.0 == Si::length() && x.1 == 1000.0 => "Kilometers",
 
-        x if x.0 == Unit::ec() && x.1 == 1.0 => "Ampere",
-        x if x.0 == Unit::aos() && x.1 == 1.0 => "Mole",
-        x if x.0 == Unit::tt() && x.1 == 1.0 => "Kelvin",
-        x if x.0 == Unit::li() && x.1 == 1.0 => "Candela",
+        x if x.0 == Si::ec() && x.1 == 1.0 => "Ampere",
+        x if x.0 == Si::aos() && x.1 == 1.0 => "Mole",
+        x if x.0 == Si::tt() && x.1 == 1.0 => "Kelvin",
+        x if x.0 == Si::li() && x.1 == 1.0 => "Candela",
 
-        x if x.0 == Unit::default() && x.1 == 1.0 => "Number",
+        x if x.0 == Si::default() && x.1 == 1.0 => "Number",
 
-        _ => &format!("{:?} {}", unit.unit, unit.scale),
+        _ => &format!("{:?} {}", unit.si, unit.scale),
     };
 
     result.to_string()
@@ -300,18 +300,13 @@ impl Parser {
             }));
         }
 
-        let mut array: [i8; 7] = units.unit.as_array();
+        let mut array: [i8; 7] = units.si.as_array();
 
         for i in 0..array.len() {
             let iv = array[i as usize];
 
             match op {
                 TokenType::Caret => array[i as usize] = iv * value as i8,
-                TokenType::Asterisk => array[i as usize] = iv + value as i8,
-                TokenType::Slash => array[i as usize] = iv - value as i8,
-
-                TokenType::Plus | TokenType::Minus => {}
-
                 _ => {
                     return Err(Parse(ParseErr::BadToken {
                         at: self.pointers.current.line as usize,
@@ -321,7 +316,7 @@ impl Parser {
             }
         }
 
-        units.unit = from_array_unit(array);
+        units.si = from_array_unit(array);
         units.scale = units.scale.powf(value);
 
         Ok(units)
@@ -345,7 +340,7 @@ impl Parser {
                 })
             })?;
 
-        let units = Units::from(Unit::default(), 1.0, Some(v));
+        let units = Units::from(Si::default(), 1.0, Some(v));
         Ok(units)
     }
 
@@ -381,7 +376,7 @@ impl Parser {
 
     pub fn check_op(&self, u1: Units, op: TokenType, u2: Units) -> CosmoResult<()> {
         if matches!(op, TokenType::Plus | TokenType::Minus)
-            && (u1.unit != u2.unit || u1.scale != u2.scale)
+            && (u1.si != u2.si || u1.scale != u2.scale)
         {
             return Err(Parse(ParseErr::Illegal {
                 message: format!(

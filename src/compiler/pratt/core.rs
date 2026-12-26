@@ -54,8 +54,9 @@ impl Parser {
             TokenType::Numbers => self.numbers()?,
             TokenType::Identifier => self.get_gv()?,
             TokenType::LeftParenthesis => self.pb_prefix(on)?,
-            TokenType::Minus => self.pb_prefix(on)?,
+            TokenType::Minus | TokenType::Bang => self.pb_prefix(on)?,
             TokenType::Pipe => self.pb_prefix(on)?,
+            TokenType::True | TokenType::False => self.bools()?,
             x if x.is_mconstants() => self.math_constants(on)?,
 
             _ => {
@@ -73,7 +74,7 @@ impl Parser {
 
         let rhs = match token {
             TokenType::LeftParenthesis => self.groping(rhs)?,
-            TokenType::Minus => unary(rhs, token),
+            TokenType::Minus | TokenType::Bang => unary(rhs, token),
             TokenType::Pipe => self.abs(rhs)?,
 
             _ => {
@@ -125,7 +126,7 @@ impl Parser {
     pub fn prefix_binding_power(&self, op: TokenType) -> CosmoResult<((), u8)> {
         Ok(match op {
             TokenType::LeftParenthesis | TokenType::Pipe => ((), 0),
-            TokenType::Minus => ((), 5),
+            TokenType::Minus | TokenType::Bang => ((), 5),
             _ => {
                 return Err(Parse(ParseErr::BadToken {
                     at: self.pointers.line,

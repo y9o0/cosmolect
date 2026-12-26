@@ -55,6 +55,8 @@ impl Scanner {
             "e" => self.add_token(TokenType::Euler),
             "as" => self.add_token(TokenType::As),
             "const" => self.add_token(TokenType::Const),
+            "true" => self.add_token(TokenType::True),
+            "false" => self.add_token(TokenType::False),
             _ => self.add_token(TokenType::Identifier),
         }
 

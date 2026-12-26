@@ -18,7 +18,6 @@ pub fn unary(rhs: HirExpr, op: TokenType) -> HirExpr {
     HirExpr::Unary {
         op,
         rhs: Box::new(rhs),
-        tag: TypeTags::Number,
     }
 }
 

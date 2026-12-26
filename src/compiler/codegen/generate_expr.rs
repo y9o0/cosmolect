@@ -7,6 +7,10 @@ impl ExprGen for Parser {
                 self.emit_constant(Values::Number(value));
             }
 
+            LowExpr::Bool { value } => {
+                self.emit_constant(Values::Bool(value));
+            }
+
             LowExpr::Binary { lhs, op, rhs } => {
                 self.generate_expr(*lhs)?;
                 self.generate_expr(*rhs)?;
@@ -34,6 +38,8 @@ impl ExprGen for Parser {
 
                 match op {
                     TokenType::Minus => self.emit_byte(OpCodes::Negate),
+                    TokenType::Bang => self.emit_byte(OpCodes::Not),
+
                     _ => return Err(CosmoErr::CodeGen(CodegenErr::BadToken { token: op })),
                 }
             }

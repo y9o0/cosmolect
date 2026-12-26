@@ -55,8 +55,8 @@ impl Vm {
                 OpCodes::LessThanEq => self.binary("<=")?,
                 OpCodes::GreaterThan => self.binary(">")?,
                 OpCodes::GreaterThanEq => self.binary(">=")?,
-                OpCodes::EqualEqual => self.binary("==")?,
-                OpCodes::NotEqual => self.binary("!=")?,
+                OpCodes::EqualEqual => self.equality("==")?,
+                OpCodes::NotEqual => self.equality("!=")?,
                 OpCodes::Factorial => self.postfix("!")?,
                 OpCodes::Abs => {
                     let Some(v) = self.pop_checked()?.to_num() else {
@@ -91,6 +91,16 @@ impl Vm {
                     };
 
                     self.stack.push(x.clone());
+                }
+
+                OpCodes::Not => {
+                    let Some(v) = self.pop_checked()?.to_bool() else {
+                        return Err(CosmoErr::Vm(VmErr::Unexpected {
+                            message: "expeced a value type bool, but found none".to_string(),
+                        }));
+                    };
+
+                    self.stack.push(Values::Bool(!v));
                 }
             }
         }

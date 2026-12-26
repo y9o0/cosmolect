@@ -26,8 +26,7 @@ impl Vm {
             "<" => self.stack.push(Values::Bool(lhs < rhs)),
             ">=" => self.stack.push(Values::Bool(lhs >= rhs)),
             "<=" => self.stack.push(Values::Bool(lhs <= rhs)),
-            "==" => self.stack.push(Values::Bool(lhs == rhs)),
-            "!=" => self.stack.push(Values::Bool(lhs != rhs)),
+
             _ => {
                 return Err(CosmoErr::Vm(VmErr::Unrecognized {
                     message: format!("{}", op),
@@ -88,6 +87,25 @@ impl Vm {
                 }));
             }
         }
+
+        Ok(())
+    }
+
+    pub fn equality(&mut self, op: &str) -> CosmoResult<()> {
+        let rhs = self.pop_checked()?;
+        let lhs = self.pop_checked()?;
+
+        let result = match op {
+            "==" => lhs == rhs,
+            "!=" => lhs != rhs,
+            _ => {
+                return Err(CosmoErr::Vm(VmErr::Unexpected {
+                    message: format!("the token '{}' was not expected!", op),
+                }));
+            }
+        };
+
+        self.stack.push(Values::Bool(result));
 
         Ok(())
     }

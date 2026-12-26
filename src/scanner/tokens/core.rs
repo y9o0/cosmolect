@@ -54,6 +54,13 @@ impl TokenType {
     pub fn is_postfix(&self) -> bool {
         matches!(self, TokenType::Bang | TokenType::As)
     }
+
+    pub fn is<T>(&self, expr: T) -> bool
+    where
+        T: FnOnce(&TokenType) -> bool,
+    {
+        expr(self)
+    }
 }
 
 impl TokenType {

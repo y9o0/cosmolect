@@ -1,6 +1,6 @@
 use std::fmt;
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, PartialOrd)]
 pub enum Values {
     Number(f64),
     Bool(bool),
@@ -25,6 +25,13 @@ impl Values {
     pub fn to_num(&self) -> Option<f64> {
         match self {
             Self::Number(x) => Some(*x),
+            _ => None,
+        }
+    }
+
+    pub fn to_bool(&self) -> Option<bool> {
+        match self {
+            Self::Bool(x) => Some(*x),
             _ => None,
         }
     }

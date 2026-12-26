@@ -1,7 +1,11 @@
-const SQ2 = 2!;
+const X = 10;
+let x = 10;
 
-let z : [cm * SQ2] = 10[cm] * SQ2;
-let w : [kg ^ (1 + (1 * 2))] = 10[kg ^ (1 + (1 * 2))];
+print(X);
+print(x);
 
-print(z);
-print(w);
+print(true);
+print(false);
+
+print(!true);
+print(!false);

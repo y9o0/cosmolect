@@ -36,10 +36,10 @@ impl Parser {
                     .insert(name, self.tracker.var.counter);
 
                 let unit: Units;
-                if !units.unit.is_unitless() {
+                if !units.si.is_unitless() {
                     unit = units;
 
-                    if units.unit != low_expr.unit.unit || units.scale != low_expr.unit.scale {
+                    if units.si != low_expr.unit.si || units.scale != low_expr.unit.scale {
                         return Err(Parse(ParseErr::Unexpected {
                             at: self.pointers.current.line as usize,
                             message: format!(
@@ -76,10 +76,10 @@ impl Parser {
                 }
 
                 let unit: Units;
-                if !units.unit.is_unitless() {
+                if !units.si.is_unitless() {
                     unit = units;
 
-                    if units.unit != low_expr.unit.unit || units.scale != low_expr.unit.scale {
+                    if units.si != low_expr.unit.si || units.scale != low_expr.unit.scale {
                         return Err(Parse(ParseErr::Unexpected {
                             at: self.pointers.current.line as usize,
                             message: format!(
